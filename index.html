@@ -70,7 +70,7 @@
         Analytics &amp; Coding Mix
       </button>
       <button type="button" data-tab="reference" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">
-        2026 CPT Reference (<span id="refCountBadge">59</span>)
+        2026 CPT Reference (<span id="refCountBadge">66</span>)
       </button>
     </div>
   </header>
@@ -240,6 +240,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <select id="filterRange" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
                   <option value="all">All Dates</option>
+                  <option value="fy">Fiscal Year (Oct 1+)</option>
                   <option value="today">Today</option>
                   <option value="week">Last 7 Days</option>
                   <option value="month">This Month</option>
@@ -344,25 +345,62 @@
 
   <!-- Settings Modal -->
   <div id="modalSettings" class="fixed inset-0 z-40 bg-slate-900/50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl">
+    <div class="bg-white rounded-xl max-w-lg w-full p-5 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">Targets &amp; Compensation Rate</h3>
+        <h3 class="text-base font-bold text-slate-900">Targets &amp; Compensation Schedule</h3>
         <button type="button" class="close-modal text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="space-y-3">
-        <div>
-          <label for="settingRate" class="block text-xs font-medium text-slate-700 mb-1">Contractual $/wRVU Rate ($)</label>
-          <input id="settingRate" type="number" step="0.50" min="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums" />
+
+      <!-- Compensation Mode Toggle -->
+      <div class="space-y-2">
+        <span class="block text-xs font-medium text-slate-700">Compensation Structure</span>
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-lg">
+          <button id="btnModeFlat" type="button" class="py-1.5 px-3 rounded-md text-xs font-semibold transition">Flat $/wRVU</button>
+          <button id="btnModeTiered" type="button" class="py-1.5 px-3 rounded-md text-xs font-semibold transition">Marginal Tiers (FY Oct 1)</button>
         </div>
+      </div>
+
+      <!-- Flat Rate Panel -->
+      <div id="panelFlatRate">
+        <label for="settingRate" class="block text-xs font-medium text-slate-700 mb-1">Contractual $/wRVU Rate ($)</label>
+        <input id="settingRate" type="number" step="0.50" min="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums" />
+      </div>
+
+      <!-- Marginal Tiers Panel -->
+      <div id="panelTieredRate" class="hidden space-y-2">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="block text-xs font-semibold text-slate-800">Marginal wRVU Brackets (Fiscal Year: Oct 1 – Sep 30)</span>
+            <p class="text-[11px] text-slate-500">Leave "Up To" blank on your final tier for unlimited wRVUs.</p>
+          </div>
+          <button id="btnAddTier" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100">+ Add Tier</button>
+        </div>
+        <div class="border border-slate-200 rounded-lg overflow-hidden">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-2 px-2.5">From (wRVU)</th>
+                <th class="py-2 px-2.5">Up To (wRVU)</th>
+                <th class="py-2 px-2.5">Rate ($/wRVU)</th>
+                <th class="py-2 px-2"></th>
+              </tr>
+            </thead>
+            <tbody id="tierRowsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
         <div>
           <label for="settingDailyTarget" class="block text-xs font-medium text-slate-700 mb-1">Daily wRVU Target</label>
           <input id="settingDailyTarget" type="number" step="0.5" min="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums" />
         </div>
         <div>
-          <label for="settingAnnualTarget" class="block text-xs font-medium text-slate-700 mb-1">Annual wRVU Target (MGMA Primary Care Median ~4,800)</label>
+          <label for="settingAnnualTarget" class="block text-xs font-medium text-slate-700 mb-1">Annual wRVU Target</label>
           <input id="settingAnnualTarget" type="number" step="50" min="100" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums" />
         </div>
       </div>
+
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" class="close-modal px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
         <button id="btnSaveSettings" type="button" class="px-4 py-2 text-sm font-semibold bg-teal-600 text-white rounded-lg hover:bg-teal-700">Save</button>
@@ -505,10 +543,17 @@
       { code: '20610', category: 'Procedures & Diagnostics', desc: 'Major joint/bursa aspiration or injection (no US)', wrvu: 0.77, req: 'Site, prep, medication/volume, and tolerance documented' },
       { code: '20611', category: 'Procedures & Diagnostics', desc: 'Major joint/bursa injection, ultrasound-guided', wrvu: 1.07, req: 'Ultrasound guidance + permanent image stored + procedure note' },
       { code: '17000', category: 'Procedures & Diagnostics', desc: 'Destruction of premalignant lesion (1st lesion)', wrvu: 0.59, req: 'Site, method (e.g. cryotherapy), and lesion count documented' },
-      { code: '17110', category: 'Procedures & Diagnostics', desc: 'Destruction of benign lesions (up to 14)', wrvu: 0.68, req: 'Method and exact number of lesions (1-14) documented' },
-      { code: '11102', category: 'Procedures & Diagnostics', desc: 'Tangential skin biopsy, single lesion', wrvu: 0.64, req: 'Lesion site, shave/tangential technique, pathology sent' },
+      { code: '17003', category: 'Procedures & Diagnostics', desc: 'Destruction of premalignant lesion, each addl (2-14)', wrvu: 0.04, req: 'Add-on to 17000; 1 unit per additional AK (lesions 2-14)' },
+      { code: '17004', category: 'Procedures & Diagnostics', desc: 'Destruction of premalignant lesions, 15 or more', wrvu: 2.08, req: 'Replaces 17000+17003 when >=15 premalignant lesions treated' },
+      { code: '17110', category: 'Procedures & Diagnostics', desc: 'Destruction of benign lesions (up to 14)', wrvu: 0.68, req: 'Method and exact number of lesions (1-14) documented (warts/SKs)' },
+      { code: '17111', category: 'Procedures & Diagnostics', desc: 'Destruction of benign lesions, 15 or more', wrvu: 0.95, req: 'Method and >=15 benign lesions documented; 10-day global' },
+      { code: '11102', category: 'Procedures & Diagnostics', desc: 'Tangential (shave) skin biopsy, single lesion', wrvu: 0.64, req: 'Lesion site, shave/tangential technique, pathology sent' },
+      { code: '11103', category: 'Procedures & Diagnostics', desc: 'Tangential (shave) skin biopsy, each addl lesion', wrvu: 0.37, req: 'Add-on to 11102/11104; separately documented lesion site' },
+      { code: '11104', category: 'Procedures & Diagnostics', desc: 'Punch skin biopsy, single lesion', wrvu: 0.81, req: 'Full-thickness punch instrument, simple closure included' },
+      { code: '11105', category: 'Procedures & Diagnostics', desc: 'Punch skin biopsy, each addl lesion', wrvu: 0.44, req: 'Add-on to 11104; separately documented lesion site' },
       { code: '12001', category: 'Procedures & Diagnostics', desc: 'Simple laceration repair (<=2.5 cm)', wrvu: 0.82, req: 'Length (<=2.5 cm), anatomical site, and closure method' },
       { code: '10060', category: 'Procedures & Diagnostics', desc: 'Incision & drainage (I&D) of simple abscess', wrvu: 1.19, req: 'Location, incision, drainage, and wound care documented' },
+      { code: '10061', category: 'Procedures & Diagnostics', desc: 'Incision & drainage (I&D), complicated or multiple', wrvu: 2.39, req: 'Multiple cavities, carbuncle, drain/packing, or extensive dissection' },
       { code: '96372', category: 'Procedures & Diagnostics', desc: 'Therapeutic/prophylactic/diagnostic injection (IM/SC)', wrvu: 0.17, req: 'Drug, dose, route, site documented (not for vaccines)' },
       { code: '90460', category: 'Procedures & Diagnostics', desc: 'Immunization admin w/ counseling, 1st component', wrvu: 0.23, req: 'Physician/QHP vaccine counseling documented (pediatric <=18)' },
       { code: '90461', category: 'Procedures & Diagnostics', desc: 'Immunization admin w/ counseling, addl component', wrvu: 0.18, req: 'Each additional vaccine component w/ documented counseling' },
@@ -521,7 +566,8 @@
       { label: 'Office E/M', badge: 'bg-teal-50/70 hover:bg-teal-100 border-teal-200 text-teal-950', codes: ['99213', '99214', '99215'] },
       { label: 'Preventive & AWV', badge: 'bg-indigo-50/70 hover:bg-indigo-100 border-indigo-200 text-indigo-950', codes: ['99391', '99392', '99393', '99394', '99395', '99396', '99397', 'G0439'] },
       { label: 'TCM & ACP', badge: 'bg-amber-50/70 hover:bg-amber-100 border-amber-200 text-amber-950', codes: ['99495', '99496', '99497'] },
-      { label: 'G-Codes & Counseling', badge: 'bg-slate-100 hover:bg-teal-50 border-slate-200 hover:border-teal-300 text-slate-900', codes: ['G2211', '99406', 'G0442', 'G0443', 'G0444', 'G0446', 'G0447', 'G0537', 'G0296'] }
+      { label: 'G-Codes & Counseling', badge: 'bg-slate-100 hover:bg-teal-50 border-slate-200 hover:border-teal-300 text-slate-900', codes: ['G2211', '99406', 'G0442', 'G0443', 'G0444', 'G0446', 'G0447', 'G0537', 'G0296'] },
+      { label: 'Office Procedures', badge: 'bg-rose-50/60 hover:bg-rose-100 border-rose-200 text-rose-950', codes: ['11102', '11103', '11104', '11105', '17000', '17003', '17004', '17110', '17111', '20610', '20611', '10060', '10061'] }
     ];
 
     const STORAGE_KEY_ENCOUNTERS = 'pc_wrvu_encounters_v1';
@@ -536,7 +582,17 @@
       encounters: [],
       weeklyReports: {},
       draftItems: [],
-      settings: { ratePerWrvu: 52.00, dailyTarget: 22.0, annualTarget: 4800 },
+      settings: {
+        ratePerWrvu: 52.00,
+        dailyTarget: 22.0,
+        annualTarget: 4800,
+        compMode: 'flat',
+        tiers: [
+          { max: 4800, rate: 52.00 },
+          { max: 5600, rate: 58.00 },
+          { max: null, rate: 65.00 }
+        ]
+      },
       filters: { dateRange: 'all', status: 'all', search: '' },
       refFilter: { category: 'All', search: '' },
       activeTab: 'tracker'
@@ -585,6 +641,64 @@
       const d = new Date(weekStartStr + 'T12:00:00');
       d.setDate(d.getDate() + 6);
       return d.toISOString().slice(0, 10);
+    }
+
+    function getFiscalYearBounds(refDateStr = TODAY_STR) {
+      const parts = refDateStr.split('-').map(Number);
+      const yr = parts[0];
+      const mo = parts[1];
+      const startYear = mo >= 10 ? yr : yr - 1;
+      return {
+        label: `FY${String(startYear + 1).slice(-2)}`,
+        start: `${startYear}-10-01`,
+        end: `${startYear + 1}-09-30`
+      };
+    }
+
+    function calculateMarginalComp(wrvuTotal, tiers) {
+      const sorted = [...(tiers || [])].sort((a, b) => {
+        if (a.max === null || a.max === '') return 1;
+        if (b.max === null || b.max === '') return -1;
+        return Number(a.max) - Number(b.max);
+      });
+      if (sorted.length === 0) return { comp: 0, tierNum: 1, rate: 0, toNext: null };
+
+      let remaining = Math.max(0, wrvuTotal);
+      let prevMax = 0;
+      let comp = 0;
+      let currentTierIdx = 0;
+      let currentRate = Number(sorted[0].rate) || 0;
+      let toNext = null;
+
+      for (let i = 0; i < sorted.length; i++) {
+        const t = sorted[i];
+        const tMax = (t.max === null || t.max === '' || Number.isNaN(Number(t.max))) ? null : Number(t.max);
+        const tRate = Math.max(0, Number(t.rate) || 0);
+        const span = tMax === null ? Infinity : Math.max(0, tMax - prevMax);
+        const inTier = Math.min(remaining, span);
+        comp += inTier * tRate;
+        remaining -= inTier;
+
+        if (wrvuTotal >= prevMax) {
+          currentTierIdx = i;
+          currentRate = tRate;
+          toNext = tMax !== null ? Math.max(0, tMax - wrvuTotal) : null;
+        }
+        if (tMax !== null) prevMax = tMax;
+      }
+      return { comp, tierNum: currentTierIdx + 1, rate: currentRate, toNext };
+    }
+
+    function getFyStats() {
+      const fy = getFiscalYearBounds(TODAY_STR);
+      const fyEncounters = state.encounters.filter(e => e.date >= fy.start && e.date <= fy.end);
+      const fyWrvu = fyEncounters.reduce((s, e) => s + e.expectedWrvu, 0);
+      if (state.settings.compMode === 'tiered') {
+        const res = calculateMarginalComp(fyWrvu, state.settings.tiers);
+        return { ...fy, fyWrvu, ...res, isTiered: true };
+      }
+      const rate = Math.max(0, Number(state.settings.ratePerWrvu) || 0);
+      return { ...fy, fyWrvu, comp: fyWrvu * rate, tierNum: 1, rate, toNext: null, isTiered: false };
     }
 
     function getWeeklySummaries(encountersList) {
@@ -766,6 +880,10 @@
           const diffDays = (now - d) / (1000 * 60 * 60 * 24);
           if (diffDays > 7 || diffDays < -1) return false;
         }
+        if (dateRange === 'fy') {
+          const fy = getFiscalYearBounds(TODAY_STR);
+          if (enc.date < fy.start || enc.date > fy.end) return false;
+        }
         if (dateRange === 'month') {
           if (enc.date.slice(0, 7) !== TODAY_STR.slice(0, 7)) return false;
         }
@@ -786,13 +904,18 @@
 
     function renderKPIs(filtered) {
       const totalWrvu = filtered.reduce((s, e) => s + e.expectedWrvu, 0);
-      const estComp = totalWrvu * state.settings.ratePerWrvu;
-      const annualPct = state.settings.annualTarget > 0 ? Math.min(100, (totalWrvu / state.settings.annualTarget) * 100) : 0;
+      const fyStats = getFyStats();
+      const estComp = fyStats.isTiered ? fyStats.comp : (totalWrvu * fyStats.rate);
+      const annualPct = state.settings.annualTarget > 0 ? Math.min(100, (fyStats.fyWrvu / state.settings.annualTarget) * 100) : 0;
 
       document.getElementById('kpiTotalWrvu').textContent = totalWrvu.toFixed(2);
-      document.getElementById('kpiEstComp').textContent = `$${Math.round(estComp).toLocaleString()} est.`;
+      document.getElementById('kpiEstComp').textContent = fyStats.isTiered
+        ? `$${Math.round(estComp).toLocaleString()} ${fyStats.label} (T${fyStats.tierNum})`
+        : `$${Math.round(estComp).toLocaleString()} est.`;
       document.getElementById('kpiAnnualProgress').style.width = `${annualPct.toFixed(1)}%`;
-      document.getElementById('kpiAnnualLabel').textContent = `${annualPct.toFixed(1)}% of ${state.settings.annualTarget.toLocaleString()} annual target`;
+      document.getElementById('kpiAnnualLabel').textContent = fyStats.isTiered && fyStats.toNext !== null
+        ? `${fyStats.label} (${fyStats.fyWrvu.toFixed(1)}) · ${fyStats.toNext.toFixed(1)} to T${fyStats.tierNum + 1}`
+        : `${fyStats.label}: ${annualPct.toFixed(1)}% of ${state.settings.annualTarget.toLocaleString()} target`;
 
       const todayEnc = state.encounters.filter(e => e.date === TODAY_STR);
       const todayWrvu = todayEnc.reduce((s, e) => s + e.expectedWrvu, 0);
@@ -1010,6 +1133,8 @@
         return s;
       }, 0);
 
+      const fyStats = getFyStats();
+      const impactRate = fyStats.rate;
       document.getElementById('analyticsInsights').innerHTML = `
         <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
           <p class="text-xs font-medium text-slate-500">G2211 Capture Rate</p>
@@ -1019,12 +1144,12 @@
         <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
           <p class="text-xs font-medium text-slate-500">Uncredited System wRVUs</p>
           <p class="text-xl font-bold text-rose-600 mt-1 tabular-nums">${missingWrvu.toFixed(2)}</p>
-          <p class="text-xs text-slate-500 mt-1">${totalDiscrepancies} week${totalDiscrepancies === 1 ? '' : 's'} with system discrepancy ($${Math.round(missingWrvu * state.settings.ratePerWrvu).toLocaleString()} impact)</p>
+          <p class="text-xs text-slate-500 mt-1">${totalDiscrepancies} week${totalDiscrepancies === 1 ? '' : 's'} with system discrepancy ($${Math.round(missingWrvu * impactRate).toLocaleString()} at $${impactRate.toFixed(2)}/wRVU)</p>
         </div>
         <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
-          <p class="text-xs font-medium text-slate-500">Projected Annualized Pace</p>
-          <p class="text-xl font-bold text-teal-700 mt-1 tabular-nums">${sortedDates.length ? Math.round((filtered.reduce((s, e) => s + e.expectedWrvu, 0) / sortedDates.length) * 220).toLocaleString() : 0}</p>
-          <p class="text-xs text-slate-500 mt-1">Based on 220 clinical workdays/yr at current avg</p>
+          <p class="text-xs font-medium text-slate-500">${fyStats.isTiered ? `${fyStats.label} Marginal Tier (Oct 1+)` : 'Projected Annualized Pace'}</p>
+          <p class="text-xl font-bold text-teal-700 mt-1 tabular-nums">${fyStats.isTiered ? `Tier ${fyStats.tierNum} · $${fyStats.rate.toFixed(2)}/wRVU` : (sortedDates.length ? Math.round((filtered.reduce((s, e) => s + e.expectedWrvu, 0) / sortedDates.length) * 220).toLocaleString() : 0)}</p>
+          <p class="text-xs text-slate-500 mt-1">${fyStats.isTiered ? `${fyStats.fyWrvu.toFixed(2)} wRVUs ($${Math.round(fyStats.comp).toLocaleString()})${fyStats.toNext !== null ? ` · ${fyStats.toNext.toFixed(1)} to next tier` : ''}` : 'Based on 220 clinical workdays/yr at current avg'}</p>
         </div>
       `;
     }
@@ -1351,14 +1476,93 @@
         document.getElementById('modalImport').classList.replace('flex', 'hidden');
       });
 
-      // Settings Modal
+      // Settings Modal (Flat vs Marginal Tiers)
+      let draftCompMode = 'flat';
+      let draftTiers = [];
+
+      function syncSettingsModeUI() {
+        const isTiered = draftCompMode === 'tiered';
+        document.getElementById('panelFlatRate').classList.toggle('hidden', isTiered);
+        document.getElementById('panelTieredRate').classList.toggle('hidden', !isTiered);
+        document.getElementById('btnModeFlat').className = `py-1.5 px-3 rounded-md text-xs font-semibold transition ${!isTiered ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+        document.getElementById('btnModeTiered').className = `py-1.5 px-3 rounded-md text-xs font-semibold transition ${isTiered ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+      }
+
+      function renderTierRows() {
+        const tbody = document.getElementById('tierRowsBody');
+        tbody.innerHTML = '';
+        let prev = 0;
+        draftTiers.forEach((t, idx) => {
+          const tr = document.createElement('tr');
+          const maxVal = (t.max === null || t.max === '') ? '' : t.max;
+          tr.innerHTML = `
+            <td class="py-1.5 px-2.5 text-slate-500 font-medium tabular-nums">${prev.toLocaleString()}</td>
+            <td class="py-1.5 px-2.5">
+              <input type="number" step="10" min="0" data-tier-idx="${idx}" data-field="max" value="${maxVal}" placeholder="∞ (no cap)" class="tier-input w-24 rounded border border-slate-300 px-2 py-1 text-xs tabular-nums" />
+            </td>
+            <td class="py-1.5 px-2.5">
+              <input type="number" step="0.50" min="0" data-tier-idx="${idx}" data-field="rate" value="${Number(t.rate).toFixed(2)}" class="tier-input w-24 rounded border border-slate-300 px-2 py-1 text-xs tabular-nums" />
+            </td>
+            <td class="py-1.5 px-2 text-right">
+              ${draftTiers.length > 1 ? `<button type="button" data-del-tier="${idx}" class="text-slate-400 hover:text-rose-600 px-1" title="Remove tier">✕</button>` : ''}
+            </td>
+          `;
+          tbody.appendChild(tr);
+          if (t.max !== null && t.max !== '' && !Number.isNaN(Number(t.max))) prev = Number(t.max);
+        });
+      }
+
+      document.getElementById('btnModeFlat').addEventListener('click', () => {
+        draftCompMode = 'flat';
+        syncSettingsModeUI();
+      });
+      document.getElementById('btnModeTiered').addEventListener('click', () => {
+        draftCompMode = 'tiered';
+        syncSettingsModeUI();
+      });
+      document.getElementById('btnAddTier').addEventListener('click', () => {
+        const last = draftTiers[draftTiers.length - 1];
+        if (last && last.max === null) last.max = 5000;
+        draftTiers.push({ max: null, rate: last ? Number(last.rate) + 5 : 55 });
+        renderTierRows();
+      });
+      document.getElementById('tierRowsBody').addEventListener('input', (e) => {
+        if (!e.target.classList.contains('tier-input')) return;
+        const idx = Number(e.target.dataset.tierIdx);
+        const field = e.target.dataset.field;
+        const val = e.target.value.trim();
+        if (field === 'max') {
+          draftTiers[idx].max = val === '' ? null : Math.max(0, Number(val));
+        } else {
+          draftTiers[idx].rate = val === '' ? 0 : Math.max(0, Number(val));
+        }
+      });
+      document.getElementById('tierRowsBody').addEventListener('change', (e) => {
+        if (e.target.classList.contains('tier-input') && e.target.dataset.field === 'max') renderTierRows();
+      });
+      document.getElementById('tierRowsBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-del-tier]');
+        if (!btn) return;
+        draftTiers.splice(Number(btn.dataset.delTier), 1);
+        renderTierRows();
+      });
+
       document.getElementById('btnOpenSettings').addEventListener('click', () => {
+        draftCompMode = state.settings.compMode || 'flat';
+        draftTiers = (state.settings.tiers || [{ max: 4800, rate: 52 }, { max: null, rate: 60 }]).map(t => ({ ...t }));
         document.getElementById('settingRate').value = state.settings.ratePerWrvu;
         document.getElementById('settingDailyTarget').value = state.settings.dailyTarget;
         document.getElementById('settingAnnualTarget').value = state.settings.annualTarget;
+        syncSettingsModeUI();
+        renderTierRows();
         document.getElementById('modalSettings').classList.replace('hidden', 'flex');
       });
       document.getElementById('btnSaveSettings').addEventListener('click', () => {
+        state.settings.compMode = draftCompMode;
+        state.settings.tiers = draftTiers.map(t => ({
+          max: (t.max === null || t.max === '' || Number.isNaN(Number(t.max))) ? null : Number(t.max),
+          rate: Math.max(0, Number(t.rate) || 0)
+        }));
         state.settings.ratePerWrvu = Math.max(0, Number(document.getElementById('settingRate').value) || 0);
         state.settings.dailyTarget = Math.max(1, Number(document.getElementById('settingDailyTarget').value) || 22);
         state.settings.annualTarget = Math.max(100, Number(document.getElementById('settingAnnualTarget').value) || 4800);
@@ -1366,7 +1570,7 @@
         renderEncounterTable();
         if (state.activeTab === 'analytics') renderAnalytics();
         document.getElementById('modalSettings').classList.replace('flex', 'hidden');
-        showToast('Targets & rate updated', 'success');
+        showToast('Targets & compensation schedule updated', 'success');
       });
 
       // Custom Code Modal
