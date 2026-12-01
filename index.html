@@ -69,6 +69,9 @@
       <button type="button" data-tab="analytics" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">
         Analytics &amp; Coding Mix
       </button>
+      <button type="button" data-tab="projections" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">
+        Projections
+      </button>
       <button type="button" data-tab="reference" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">
         2026 CPT Reference (<span id="refCountBadge">66</span>)
       </button>
@@ -200,7 +203,10 @@
                 <h2 class="text-base font-bold text-slate-900">Weekly Health System Reconciliation</h2>
                 <p class="text-xs text-slate-500">Enter your health system's weekly wRVU total (Mon–Sun) to check for discrepancies</p>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btnOpenLumpWeek" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition">
+                  + Add Prior Week
+                </button>
                 <button id="btnLoadSample" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
                   Load Sample Week
                 </button>
@@ -330,6 +336,97 @@
             </thead>
             <tbody id="quarterlyBonusBody" class="divide-y divide-slate-100"></tbody>
           </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: PROJECTIONS -->
+    <section id="view-projections" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Projection Inputs -->
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Salary &amp; Bonus Projections</h2>
+            <p class="text-xs text-slate-500">Model your estimated quarterly bonus and total annual compensation</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-lg">
+            <button type="button" data-proj-basis="daily" class="proj-basis-btn py-1.5 px-2 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm transition">Daily</button>
+            <button type="button" data-proj-basis="weekly" class="proj-basis-btn py-1.5 px-2 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Weekly</button>
+            <button type="button" data-proj-basis="monthly" class="proj-basis-btn py-1.5 px-2 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Monthly</button>
+          </div>
+
+          <div>
+            <label id="projPaceLabel" for="projPaceInput" class="block text-xs font-medium text-slate-700 mb-1">Estimated wRVUs per Clinic Day</label>
+            <input id="projPaceInput" type="number" step="0.5" min="0" value="24" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="projDaysPerWeek" class="block text-xs font-medium text-slate-700 mb-1">Clinic Days / Wk</label>
+              <input id="projDaysPerWeek" type="number" step="0.5" min="1" max="7" value="4" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums" />
+            </div>
+            <div>
+              <label for="projWeeksPerYear" class="block text-xs font-medium text-slate-700 mb-1">Work Weeks / Yr</label>
+              <input id="projWeeksPerYear" type="number" step="1" min="1" max="52" value="48" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums" />
+            </div>
+            <div>
+              <label for="projBaseSalary" class="block text-xs font-medium text-slate-700 mb-1">Base Salary ($)</label>
+              <input id="projBaseSalary" type="number" step="1000" min="0" value="275000" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums" />
+            </div>
+          </div>
+
+          <div class="space-y-1.5 pt-1">
+            <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Quick Scenarios</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" id="btnProjUseCurrent" class="px-2.5 py-1 rounded-md text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">Use Current Log Pace</button>
+              <button type="button" data-proj-qtr="1418.49" class="proj-preset-btn px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200">40% Base</button>
+              <button type="button" data-proj-qtr="1522.56" class="proj-preset-btn px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200">50% Tier</button>
+              <button type="button" data-proj-qtr="1625.13" class="proj-preset-btn px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200">60% Tier</button>
+              <button type="button" data-proj-qtr="1814.25" class="proj-preset-btn px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200">75% Tier</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Projection Outputs -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+              <p class="text-xs font-medium text-slate-500">Projected Quarterly wRVUs</p>
+              <p id="projQtrWrvu" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">0.00</p>
+              <p id="projAnnualWrvu" class="text-xs text-slate-500 mt-1 tabular-nums">0 / year</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+              <p class="text-xs font-medium text-slate-500">Est. Quarterly Bonus</p>
+              <p id="projQtrBonus" class="text-2xl font-bold text-teal-700 mt-1 tabular-nums">$0</p>
+              <p id="projAnnualBonus" class="text-xs text-slate-500 mt-1 tabular-nums">$0 / year</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+              <p class="text-xs font-medium text-slate-500">Projected Total Salary</p>
+              <p id="projTotalSalary" class="text-2xl font-bold text-indigo-700 mt-1 tabular-nums">$275,000</p>
+              <p id="projEffRate" class="text-xs text-slate-500 mt-1 tabular-nums">$0.00 / wRVU overall</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Quarterly Bonus Breakdown by Tier</h3>
+              <p class="text-xs text-slate-500">How your projected quarterly wRVUs fill each marginal bracket</p>
+            </div>
+            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-2 px-3">Bracket Range</th>
+                    <th class="py-2 px-3 text-right">Rate</th>
+                    <th class="py-2 px-3 text-right">wRVUs in Tier</th>
+                    <th class="py-2 px-3 text-right">Quarterly Bonus</th>
+                  </tr>
+                </thead>
+                <tbody id="projTierBreakdownBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -491,6 +588,41 @@
     </div>
   </div>
 
+  <!-- Add Prior Week Lump wRVU Modal -->
+  <div id="modalLumpWeek" class="fixed inset-0 z-40 bg-slate-900/50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Add Prior Week Lump wRVUs</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-xs text-slate-600">Enter cumulative weekly wRVUs from prior weeks (auto-grouped into Mon–Sun) to include them in your quarterly bonus and health system reconciliation.</p>
+      <div class="space-y-3">
+        <div>
+          <label for="lumpDateInput" class="block text-xs font-medium text-slate-700 mb-1">Any Date in That Week</label>
+          <input id="lumpDateInput" type="date" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="lumpPersonalWrvu" class="block text-xs font-medium text-slate-700 mb-1">Your Cumulative wRVUs</label>
+            <input id="lumpPersonalWrvu" type="number" step="0.01" min="0" placeholder="e.g. 115.40" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums" />
+          </div>
+          <div>
+            <label for="lumpSystemWrvu" class="block text-xs font-medium text-slate-700 mb-1">System Reported (optional)</label>
+            <input id="lumpSystemWrvu" type="number" step="0.01" min="0" placeholder="e.g. 112.10" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums" />
+          </div>
+        </div>
+        <div>
+          <label for="lumpNoteInput" class="block text-xs font-medium text-slate-700 mb-1">Note (optional)</label>
+          <input id="lumpNoteInput" type="text" placeholder="e.g. Oct Week 2 prior log" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" class="close-modal px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+        <button id="btnSaveLumpWeek" type="button" class="px-4 py-2 text-sm font-semibold bg-teal-600 text-white rounded-lg hover:bg-teal-700">Save Week</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Confirm Clear Modal -->
   <div id="modalConfirmClear" class="fixed inset-0 z-40 bg-slate-900/50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-xl max-w-sm w-full p-5 space-y-4 shadow-xl">
@@ -595,6 +727,7 @@
 
     const STORAGE_KEY_ENCOUNTERS = 'pc_wrvu_encounters_v1';
     const STORAGE_KEY_WEEKLY = 'pc_wrvu_weekly_reports_v1';
+    const STORAGE_KEY_LUMP = 'pc_wrvu_lump_weeks_v1';
     const STORAGE_KEY_SETTINGS = 'pc_wrvu_settings_v2';
     const STORAGE_KEY_CUSTOM = 'pc_wrvu_custom_codes_v1';
 
@@ -604,6 +737,8 @@
       catalog: [...DEFAULT_CPT_CATALOG],
       encounters: [],
       weeklyReports: {},
+      lumpWeeks: {},
+      projBasis: 'daily',
       draftItems: [],
       settings: {
         ratePerWrvu: 45.50,
@@ -641,6 +776,8 @@
         if (savedEnc) state.encounters = JSON.parse(savedEnc);
         const savedWeekly = localStorage.getItem(STORAGE_KEY_WEEKLY);
         if (savedWeekly) state.weeklyReports = JSON.parse(savedWeekly);
+        const savedLump = localStorage.getItem(STORAGE_KEY_LUMP);
+        if (savedLump) state.lumpWeeks = JSON.parse(savedLump);
       } catch (e) {
         // Ignore storage restrictions
       }
@@ -652,6 +789,10 @@
 
     function saveWeeklyReports() {
       try { localStorage.setItem(STORAGE_KEY_WEEKLY, JSON.stringify(state.weeklyReports)); } catch (e) {}
+    }
+
+    function saveLumpWeeks() {
+      try { localStorage.setItem(STORAGE_KEY_LUMP, JSON.stringify(state.lumpWeeks)); } catch (e) {}
     }
 
     function getWeekStart(dateStr) {
@@ -725,7 +866,12 @@
     function getQuarterStats(refDateStr = TODAY_STR) {
       const q = getFiscalQuarterBounds(refDateStr);
       const qEncounters = state.encounters.filter(e => e.date >= q.start && e.date <= q.end);
-      const qWrvu = qEncounters.reduce((s, e) => s + e.expectedWrvu, 0);
+      let qWrvu = qEncounters.reduce((s, e) => s + e.expectedWrvu, 0);
+      Object.entries(state.lumpWeeks || {}).forEach(([ws, info]) => {
+        if (ws >= q.start && ws <= q.end && info && !Number.isNaN(Number(info.wrvu))) {
+          qWrvu += Number(info.wrvu);
+        }
+      });
       if (state.settings.compMode === 'tiered') {
         const res = calculateMarginalComp(qWrvu, state.settings.tiers);
         return { ...q, qWrvu, visits: qEncounters.length, ...res, isTiered: true };
@@ -742,6 +888,10 @@
         const q = getFiscalQuarterBounds(e.date);
         if (!seen.has(q.key)) seen.set(q.key, e.date);
       });
+      Object.keys(state.lumpWeeks || {}).forEach(ws => {
+        const q = getFiscalQuarterBounds(ws);
+        if (!seen.has(q.key)) seen.set(q.key, ws);
+      });
       return Array.from(seen.values())
         .map(d => getQuarterStats(d))
         .sort((a, b) => b.start.localeCompare(a.start));
@@ -751,9 +901,16 @@
       const map = {};
       encountersList.forEach(enc => {
         const ws = getWeekStart(enc.date);
-        if (!map[ws]) map[ws] = { weekStart: ws, weekEnd: getWeekEnd(ws), visits: 0, expectedWrvu: 0 };
+        if (!map[ws]) map[ws] = { weekStart: ws, weekEnd: getWeekEnd(ws), visits: 0, expectedWrvu: 0, hasLump: false, lumpNote: '' };
         map[ws].visits += 1;
         map[ws].expectedWrvu += enc.expectedWrvu;
+      });
+      Object.entries(state.lumpWeeks || {}).forEach(([ws, info]) => {
+        if (!info) return;
+        if (!map[ws]) map[ws] = { weekStart: ws, weekEnd: getWeekEnd(ws), visits: 0, expectedWrvu: 0, hasLump: false, lumpNote: '' };
+        map[ws].expectedWrvu += Number(info.wrvu) || 0;
+        map[ws].hasLump = true;
+        map[ws].lumpNote = info.note || '';
       });
       return Object.values(map).map(w => {
         const hosp = state.weeklyReports[w.weekStart] !== undefined && state.weeklyReports[w.weekStart] !== null && state.weeklyReports[w.weekStart] !== ''
@@ -953,7 +1110,17 @@
     }
 
     function renderKPIs(filtered) {
-      const totalWrvu = filtered.reduce((s, e) => s + e.expectedWrvu, 0);
+      let totalWrvu = filtered.reduce((s, e) => s + e.expectedWrvu, 0);
+      if (state.filters.status === 'all' && !state.filters.search.trim()) {
+        const fy = getFiscalYearBounds(TODAY_STR);
+        const curQ = getFiscalQuarterBounds(TODAY_STR);
+        Object.entries(state.lumpWeeks || {}).forEach(([ws, info]) => {
+          if (!info) return;
+          if (state.filters.dateRange === 'all') totalWrvu += Number(info.wrvu) || 0;
+          else if (state.filters.dateRange === 'fy' && ws >= fy.start && ws <= fy.end) totalWrvu += Number(info.wrvu) || 0;
+          else if (state.filters.dateRange === 'quarter' && ws >= curQ.start && ws <= curQ.end) totalWrvu += Number(info.wrvu) || 0;
+        });
+      }
       const qStats = getQuarterStats(TODAY_STR);
       const estComp = qStats.isTiered ? qStats.comp : (totalWrvu * qStats.rate);
       const baseTier = (state.settings.tiers && state.settings.tiers[0] && state.settings.tiers[0].max) ? Number(state.settings.tiers[0].max) : (state.settings.annualTarget / 4);
@@ -1037,11 +1204,18 @@
           ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200">Discrepancy</span>'
           : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">Pending</span>';
 
+        const visitLabel = w.hasLump
+          ? `${w.visits > 0 ? w.visits + ' + ' : ''}<span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200 text-[10px] font-semibold">Lump</span>`
+          : `${w.visits}`;
+        const delLumpBtn = w.hasLump
+          ? ` <button type="button" data-del-lump="${w.weekStart}" class="del-lump-btn text-slate-400 hover:text-rose-600 ml-1" title="Remove lump entry">✕</button>`
+          : '';
         tr.innerHTML = `
           <td class="py-2.5 px-3 whitespace-nowrap">
-            <div class="text-xs font-semibold text-slate-900 tabular-nums">${w.weekStart} to ${w.weekEnd}</div>
+            <div class="text-xs font-semibold text-slate-900 tabular-nums">${w.weekStart} to ${w.weekEnd}${delLumpBtn}</div>
+            ${w.lumpNote ? `<div class="text-[11px] text-slate-500">${w.lumpNote}</div>` : ''}
           </td>
-          <td class="py-2.5 px-3 text-right text-xs text-slate-600 tabular-nums">${w.visits}</td>
+          <td class="py-2.5 px-3 text-right text-xs text-slate-600 tabular-nums">${visitLabel}</td>
           <td class="py-2.5 px-3 text-right font-semibold text-slate-900 tabular-nums">${w.expectedWrvu.toFixed(2)}</td>
           <td class="py-2.5 px-3 text-right">
             <input type="number" step="0.01" min="0" data-week-start="${w.weekStart}" value="${hasHosp ? w.hospitalWrvu.toFixed(2) : ''}" placeholder="Enter total" class="weekly-hosp-input w-24 text-right rounded border border-slate-300 px-2 py-1 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white" />
@@ -1270,9 +1444,79 @@
       });
     }
 
+    function renderProjections() {
+      const pace = Math.max(0, Number(document.getElementById('projPaceInput').value) || 0);
+      const daysPerWk = Math.max(1, Number(document.getElementById('projDaysPerWeek').value) || 4);
+      const weeksPerYr = Math.max(1, Number(document.getElementById('projWeeksPerYear').value) || 48);
+      const baseSalary = Math.max(0, Number(document.getElementById('projBaseSalary').value) || 0);
+
+      let annualWrvu = 0;
+      if (state.projBasis === 'daily') annualWrvu = pace * daysPerWk * weeksPerYr;
+      else if (state.projBasis === 'weekly') annualWrvu = pace * weeksPerYr;
+      else annualWrvu = pace * 12;
+
+      const qtrWrvu = annualWrvu / 4;
+      let qtrBonus = 0;
+      const breakdownRows = [];
+
+      if (state.settings.compMode === 'tiered') {
+        const sorted = [...(state.settings.tiers || [])].sort((a, b) => {
+          if (a.max === null || a.max === '') return 1;
+          if (b.max === null || b.max === '') return -1;
+          return Number(a.max) - Number(b.max);
+        });
+        let remaining = qtrWrvu;
+        let prevMax = 0;
+        sorted.forEach(t => {
+          const tMax = (t.max === null || t.max === '' || Number.isNaN(Number(t.max))) ? null : Number(t.max);
+          const tRate = Math.max(0, Number(t.rate) || 0);
+          const span = tMax === null ? Infinity : Math.max(0, tMax - prevMax);
+          const inTier = Math.min(remaining, span);
+          const bonus = inTier * tRate;
+          qtrBonus += bonus;
+          remaining -= inTier;
+          breakdownRows.push({
+            range: tMax === null ? `${prevMax.toLocaleString()}+` : `${prevMax.toLocaleString()} – ${tMax.toLocaleString()}`,
+            rate: tRate,
+            wrvu: inTier,
+            bonus
+          });
+          if (tMax !== null) prevMax = tMax;
+        });
+      } else {
+        const rate = Math.max(0, Number(state.settings.ratePerWrvu) || 0);
+        qtrBonus = qtrWrvu * rate;
+        breakdownRows.push({ range: 'All wRVUs (Flat)', rate, wrvu: qtrWrvu, bonus: qtrBonus });
+      }
+
+      const annualBonus = qtrBonus * 4;
+      const totalSalary = baseSalary + annualBonus;
+      const effRate = annualWrvu > 0 ? totalSalary / annualWrvu : 0;
+
+      document.getElementById('projQtrWrvu').textContent = qtrWrvu.toFixed(2);
+      document.getElementById('projAnnualWrvu').textContent = `${Math.round(annualWrvu).toLocaleString()} wRVU / year`;
+      document.getElementById('projQtrBonus').textContent = `$${Math.round(qtrBonus).toLocaleString()}`;
+      document.getElementById('projAnnualBonus').textContent = `$${Math.round(annualBonus).toLocaleString()} / year`;
+      document.getElementById('projTotalSalary').textContent = `$${Math.round(totalSalary).toLocaleString()}`;
+      document.getElementById('projEffRate').textContent = `$${effRate.toFixed(2)} / wRVU overall`;
+
+      const tbody = document.getElementById('projTierBreakdownBody');
+      tbody.innerHTML = '';
+      breakdownRows.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2 px-3 font-medium text-slate-800 tabular-nums">${r.range}</td>
+          <td class="py-2 px-3 text-right tabular-nums text-slate-600">${r.rate === 0 ? 'Base ($0.00)' : `$${r.rate.toFixed(2)}`}</td>
+          <td class="py-2 px-3 text-right tabular-nums text-slate-700">${r.wrvu.toFixed(2)}</td>
+          <td class="py-2 px-3 text-right font-semibold tabular-nums text-teal-700">$${Math.round(r.bonus).toLocaleString()}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
     function switchTab(tabName) {
       state.activeTab = tabName;
-      ['tracker', 'analytics', 'reference'].forEach(t => {
+      ['tracker', 'analytics', 'projections', 'reference'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
       });
       document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1280,6 +1524,7 @@
         btn.className = `tab-btn px-4 py-2.5 text-sm border-b-2 whitespace-nowrap ${isActive ? 'font-semibold border-teal-600 text-teal-700' : 'font-medium border-transparent text-slate-600 hover:text-slate-900'}`;
       });
       if (tabName === 'analytics') renderAnalytics();
+      if (tabName === 'projections') renderProjections();
       if (tabName === 'reference') renderReference();
     }
 
@@ -1345,34 +1590,117 @@
       showToast('Exported CSV log', 'success');
     }
 
+    function parseCsvLine(line) {
+      const cols = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          cols.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      cols.push(cur.trim());
+      return cols;
+    }
+
+    function parseCodeToken(tok) {
+      let t = tok.trim().toUpperCase();
+      if (!t) return null;
+      let qty = 1;
+      const qtyMatch = t.match(/[X*](\d+)$/);
+      if (qtyMatch) {
+        qty = Math.max(1, Number(qtyMatch[1]));
+        t = t.slice(0, qtyMatch.index);
+      }
+      let mod25 = false;
+      let telehealth = false;
+      const modSplit = t.split('-');
+      const baseCode = modSplit[0];
+      if (modSplit[1]) {
+        const mods = modSplit[1].split(',');
+        if (mods.includes('25')) mod25 = true;
+        if (mods.includes('TH')) telehealth = true;
+      }
+      const found = findCode(baseCode);
+      if (!found) return null;
+      return {
+        code: found.code,
+        desc: found.desc,
+        category: found.category,
+        unitWrvu: found.wrvu,
+        qty,
+        mod25,
+        telehealth
+      };
+    }
+
     function importCsvRows(text) {
       const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       let imported = 0;
-      lines.forEach((line, idx) => {
-        if (idx === 0 && line.toLowerCase().startsWith('date,')) return;
-        const parts = line.split(',');
-        if (parts.length < 2) return;
-        const date = parts[0].trim() || TODAY_STR;
-        const codeTokens = parts[1].split(/[+;|\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
-        const note = parts.slice(2).join(',').replace(/^"|"$/g, '').trim();
+      let weeksImported = 0;
+      let section = 'encounters';
+      let colMap = { date: 0, codes: 1, note: 2 };
 
-        const items = [];
-        codeTokens.forEach(tok => {
-          const cleanCode = tok.replace(/-25$/, '');
-          const found = findCode(cleanCode);
-          if (found) {
-            items.push({
-              code: found.code,
-              desc: found.desc,
-              category: found.category,
-              unitWrvu: found.wrvu,
-              qty: 1,
-              mod25: tok.includes('-25'),
-              telehealth: false
-            });
+      lines.forEach((line, idx) => {
+        const parts = parseCsvLine(line);
+        const lower0 = (parts[0] || '').toLowerCase();
+        const lowerLine = line.toLowerCase();
+
+        if (lower0 === 'week_start') {
+          section = 'weekly';
+          return;
+        }
+        if (lower0 === 'date') {
+          section = 'encounters';
+          const codesIdx = parts.findIndex(p => p.toLowerCase() === 'codes');
+          const noteIdx = parts.findIndex(p => p.toLowerCase() === 'note');
+          colMap = {
+            date: 0,
+            codes: codesIdx >= 0 ? codesIdx : 1,
+            note: noteIdx >= 0 ? noteIdx : 2
+          };
+          return;
+        }
+
+        if (section === 'weekly') {
+          const ws = parts[0];
+          const hospRaw = parts[4];
+          if (ws && /^\d{4}-\d{2}-\d{2}$/.test(ws) && hospRaw !== undefined && hospRaw !== '' && !Number.isNaN(Number(hospRaw))) {
+            state.weeklyReports[ws] = Number(hospRaw);
+            weeksImported += 1;
           }
-        });
+          return;
+        }
+
+        if (parts.length < 2) return;
+        const date = /^\d{4}-\d{2}-\d{2}$/.test(parts[colMap.date]) ? parts[colMap.date] : TODAY_STR;
+
+        // Try mapped codes column first; fallback to scanning columns if headerless Export format
+        let codeColIdx = colMap.codes;
+        let items = (parts[codeColIdx] || '').split(/[+;|\s]+/).map(parseCodeToken).filter(Boolean);
+        if (items.length === 0 && parts.length >= 3 && !lowerLine.startsWith('date,')) {
+          const altIdx = codeColIdx === 1 ? 2 : 1;
+          const altItems = (parts[altIdx] || '').split(/[+;|\s]+/).map(parseCodeToken).filter(Boolean);
+          if (altItems.length > 0) {
+            items = altItems;
+            codeColIdx = altIdx;
+          }
+        }
         if (items.length === 0) return;
+
+        const noteIdx = colMap.note !== codeColIdx ? colMap.note : (codeColIdx === 1 ? 2 : 1);
+        const note = (parts[noteIdx] || '').trim();
         const expectedWrvu = Number(items.reduce((s, i) => s + i.unitWrvu * i.qty, 0).toFixed(2));
         state.encounters.unshift({
           id: `imp_${Date.now()}_${idx}`,
@@ -1383,11 +1711,16 @@
         });
         imported += 1;
       });
-      if (imported > 0) {
+
+      if (imported > 0 || weeksImported > 0) {
         saveEncounters();
+        if (weeksImported > 0) saveWeeklyReports();
         renderEncounterTable();
         if (state.activeTab === 'analytics') renderAnalytics();
-        showToast(`Imported ${imported} encounter${imported === 1 ? '' : 's'}`, 'success');
+        const msg = weeksImported > 0
+          ? `Imported ${imported} visit${imported === 1 ? '' : 's'} and ${weeksImported} weekly report${weeksImported === 1 ? '' : 's'}`
+          : `Imported ${imported} encounter${imported === 1 ? '' : 's'}`;
+        showToast(msg, 'success');
       } else {
         showToast('No valid CPT rows found in CSV', 'error');
       }
@@ -1520,8 +1853,10 @@
       document.getElementById('btnConfirmClear').addEventListener('click', () => {
         state.encounters = [];
         state.weeklyReports = {};
+        state.lumpWeeks = {};
         saveEncounters();
         saveWeeklyReports();
+        saveLumpWeeks();
         renderEncounterTable();
         if (state.activeTab === 'analytics') renderAnalytics();
         document.getElementById('modalConfirmClear').classList.replace('flex', 'hidden');
@@ -1669,6 +2004,99 @@
         document.getElementById('customCodeDesc').value = '';
         document.getElementById('modalCustomCode').classList.replace('flex', 'hidden');
         showToast(`Added ${code} (${wrvu.toFixed(2)} wRVU)`, 'success');
+      });
+
+      // Lump Prior Week Modal & Delete Handler
+      document.getElementById('btnOpenLumpWeek').addEventListener('click', () => {
+        document.getElementById('lumpDateInput').value = TODAY_STR;
+        document.getElementById('lumpPersonalWrvu').value = '';
+        document.getElementById('lumpSystemWrvu').value = '';
+        document.getElementById('lumpNoteInput').value = '';
+        document.getElementById('modalLumpWeek').classList.replace('hidden', 'flex');
+      });
+      document.getElementById('btnSaveLumpWeek').addEventListener('click', () => {
+        const dStr = document.getElementById('lumpDateInput').value || TODAY_STR;
+        const ws = getWeekStart(dStr);
+        const personalRaw = document.getElementById('lumpPersonalWrvu').value.trim();
+        const sysRaw = document.getElementById('lumpSystemWrvu').value.trim();
+        const note = document.getElementById('lumpNoteInput').value.trim();
+
+        if (personalRaw === '' && sysRaw === '') {
+          showToast('Enter your cumulative wRVUs or system wRVUs', 'error');
+          return;
+        }
+        if (personalRaw !== '' && !Number.isNaN(Number(personalRaw))) {
+          state.lumpWeeks[ws] = { wrvu: Math.max(0, Number(personalRaw)), note };
+          saveLumpWeeks();
+        }
+        if (sysRaw !== '' && !Number.isNaN(Number(sysRaw))) {
+          state.weeklyReports[ws] = Math.max(0, Number(sysRaw));
+          saveWeeklyReports();
+        }
+        renderEncounterTable();
+        if (state.activeTab === 'analytics') renderAnalytics();
+        document.getElementById('modalLumpWeek').classList.replace('flex', 'hidden');
+        showToast(`Saved week of ${ws}`, 'success');
+      });
+      document.getElementById('weeklyAuditBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-del-lump]');
+        if (!btn) return;
+        const ws = btn.dataset.delLump;
+        delete state.lumpWeeks[ws];
+        saveLumpWeeks();
+        renderEncounterTable();
+        if (state.activeTab === 'analytics') renderAnalytics();
+        showToast(`Removed lump entry for week of ${ws}`);
+      });
+
+      // Projections Tab Controls
+      document.querySelectorAll('.proj-basis-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.projBasis = btn.dataset.projBasis;
+          document.querySelectorAll('.proj-basis-btn').forEach(b => {
+            const active = b.dataset.projBasis === state.projBasis;
+            b.className = `proj-basis-btn py-1.5 px-2 rounded-md text-xs font-semibold transition ${active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+          });
+          const labels = {
+            daily: 'Estimated wRVUs per Clinic Day',
+            weekly: 'Estimated wRVUs per Week',
+            monthly: 'Estimated wRVUs per Month'
+          };
+          document.getElementById('projPaceLabel').textContent = labels[state.projBasis];
+          renderProjections();
+        });
+      });
+      ['projPaceInput', 'projDaysPerWeek', 'projWeeksPerYear', 'projBaseSalary'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderProjections);
+      });
+      document.querySelectorAll('.proj-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qtrTarget = Number(btn.dataset.projQtr);
+          const daysPerWk = Math.max(1, Number(document.getElementById('projDaysPerWeek').value) || 4);
+          const weeksPerYr = Math.max(1, Number(document.getElementById('projWeeksPerYear').value) || 48);
+          const annualTarget = qtrTarget * 4;
+          let pace = annualTarget / 12;
+          if (state.projBasis === 'daily') pace = annualTarget / (daysPerWk * weeksPerYr);
+          else if (state.projBasis === 'weekly') pace = annualTarget / weeksPerYr;
+          document.getElementById('projPaceInput').value = pace.toFixed(2);
+          renderProjections();
+        });
+      });
+      document.getElementById('btnProjUseCurrent').addEventListener('click', () => {
+        const weeklyList = getWeeklySummaries(state.encounters);
+        if (weeklyList.length === 0) {
+          showToast('Log at least one week first', 'error');
+          return;
+        }
+        const total = weeklyList.reduce((s, w) => s + w.expectedWrvu, 0);
+        const avgWeekly = total / weeklyList.length;
+        const daysPerWk = Math.max(1, Number(document.getElementById('projDaysPerWeek').value) || 4);
+        const weeksPerYr = Math.max(1, Number(document.getElementById('projWeeksPerYear').value) || 48);
+        let pace = avgWeekly;
+        if (state.projBasis === 'daily') pace = avgWeekly / daysPerWk;
+        else if (state.projBasis === 'monthly') pace = (avgWeekly * weeksPerYr) / 12;
+        document.getElementById('projPaceInput').value = pace.toFixed(2);
+        renderProjections();
       });
 
       // Close Modals
