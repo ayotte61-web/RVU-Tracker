@@ -54,6 +54,10 @@
           <i data-lucide="download" class="w-3.5 h-3.5 text-slate-600"></i>
           <span class="hidden sm:inline">Export CSV</span>
         </button>
+        <button id="btnOpenBackup" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition" title="Full JSON Backup &amp; Restore">
+          <i data-lucide="archive" class="w-3.5 h-3.5 text-teal-600"></i>
+          <span class="hidden md:inline">Backup</span>
+        </button>
         <button id="btnOpenSettings" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition">
           <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Targets &amp; Rate</span>
@@ -623,6 +627,41 @@
     </div>
   </div>
 
+  <!-- Full Backup & Restore Modal -->
+  <div id="modalBackup" class="fixed inset-0 z-40 bg-slate-900/50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Full Backup &amp; Restore (JSON)</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-xs text-slate-600">
+        Save or transfer <strong>everything</strong>—all logged visits, weekly health system reports, prior-week lump entries, custom CPT codes, and your quarterly bonus tiers—in a single file.
+      </p>
+
+      <div class="p-3.5 rounded-lg bg-teal-50/60 border border-teal-200 space-y-2">
+        <div class="text-xs font-semibold text-teal-950">1. Download Full Backup</div>
+        <p id="backupSummaryText" class="text-[11px] text-teal-800"></p>
+        <button id="btnDownloadBackup" type="button" class="w-full py-2 px-3 rounded-lg bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700 transition flex items-center justify-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Download Backup (.json)</span>
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2.5">
+        <div class="text-xs font-semibold text-slate-900">2. Restore from Backup File</div>
+        <p class="text-[11px] text-slate-500">Restoring replaces your current browser data with the contents of the backup file.</p>
+        <input id="restoreFileInput" type="file" accept=".json,application/json" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-800 hover:file:bg-slate-300" />
+        <button id="btnRestoreBackup" type="button" class="w-full py-2 px-3 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
+          Restore Selected Backup
+        </button>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="button" class="close-modal px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Confirm Clear Modal -->
   <div id="modalConfirmClear" class="fixed inset-0 z-40 bg-slate-900/50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-xl max-w-sm w-full p-5 space-y-4 shadow-xl">
@@ -1110,7 +1149,8 @@
     }
 
     function renderKPIs(filtered) {
-      let totalWrvu = filtered.reduce((s, e) => s + e.expectedWrvu, 0);
+      const encounterOnlyWrvu = filtered.reduce((s, e) => s + e.expectedWrvu, 0);
+      let totalWrvu = encounterOnlyWrvu;
       if (state.filters.status === 'all' && !state.filters.search.trim()) {
         const fy = getFiscalYearBounds(TODAY_STR);
         const curQ = getFiscalQuarterBounds(TODAY_STR);
@@ -1146,7 +1186,7 @@
       document.getElementById('kpiDailyProgress').style.width = `${dailyPct.toFixed(1)}%`;
       document.getElementById('kpiDailyLabel').textContent = `Target: ${state.settings.dailyTarget.toFixed(2)} wRVU/day`;
 
-      const avgWrvu = filtered.length > 0 ? totalWrvu / filtered.length : 0;
+      const avgWrvu = filtered.length > 0 ? encounterOnlyWrvu / filtered.length : 0;
       document.getElementById('kpiAvgWrvu').textContent = avgWrvu.toFixed(2);
       document.getElementById('kpiTotalVisits').textContent = `${filtered.length} visit${filtered.length === 1 ? '' : 's'}`;
 
@@ -2097,6 +2137,96 @@
         else if (state.projBasis === 'monthly') pace = (avgWeekly * weeksPerYr) / 12;
         document.getElementById('projPaceInput').value = pace.toFixed(2);
         renderProjections();
+      });
+
+      // Full Backup & Restore (JSON)
+      let pendingRestoreData = null;
+
+      document.getElementById('btnOpenBackup').addEventListener('click', () => {
+        const customCount = state.catalog.filter(c => !DEFAULT_CPT_CATALOG.some(d => d.code === c.code)).length;
+        const weekCount = Object.keys(state.weeklyReports || {}).length;
+        const lumpCount = Object.keys(state.lumpWeeks || {}).length;
+        document.getElementById('backupSummaryText').textContent =
+          `${state.encounters.length} visits · ${weekCount} weekly reports · ${lumpCount} lump weeks · ${customCount} custom codes`;
+        pendingRestoreData = null;
+        document.getElementById('restoreFileInput').value = '';
+        document.getElementById('modalBackup').classList.replace('hidden', 'flex');
+      });
+
+      document.getElementById('btnDownloadBackup').addEventListener('click', () => {
+        const customCodes = state.catalog.filter(c => !DEFAULT_CPT_CATALOG.some(d => d.code === c.code));
+        const payload = {
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          encounters: state.encounters,
+          weeklyReports: state.weeklyReports,
+          lumpWeeks: state.lumpWeeks,
+          settings: state.settings,
+          customCodes
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `wrvu_tracker_backup_${TODAY_STR}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Full JSON backup downloaded', 'success');
+      });
+
+      document.getElementById('restoreFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) { pendingRestoreData = null; return; }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || !Array.isArray(parsed.encounters)) {
+              showToast('Invalid backup file format', 'error');
+              pendingRestoreData = null;
+              return;
+            }
+            pendingRestoreData = parsed;
+            showToast('Backup file ready — click Restore Selected Backup', 'info');
+          } catch (err) {
+            showToast('Could not parse JSON backup', 'error');
+            pendingRestoreData = null;
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btnRestoreBackup').addEventListener('click', () => {
+        if (!pendingRestoreData) {
+          showToast('Select a valid .json backup file first', 'error');
+          return;
+        }
+        state.encounters = Array.isArray(pendingRestoreData.encounters) ? pendingRestoreData.encounters : [];
+        state.weeklyReports = (pendingRestoreData.weeklyReports && typeof pendingRestoreData.weeklyReports === 'object') ? pendingRestoreData.weeklyReports : {};
+        state.lumpWeeks = (pendingRestoreData.lumpWeeks && typeof pendingRestoreData.lumpWeeks === 'object') ? pendingRestoreData.lumpWeeks : {};
+        if (pendingRestoreData.settings && typeof pendingRestoreData.settings === 'object') {
+          state.settings = { ...state.settings, ...pendingRestoreData.settings };
+        }
+        state.catalog = [...DEFAULT_CPT_CATALOG];
+        if (Array.isArray(pendingRestoreData.customCodes)) {
+          pendingRestoreData.customCodes.forEach(c => {
+            if (c && c.code && !state.catalog.some(x => x.code === c.code)) state.catalog.push(c);
+          });
+        }
+        saveEncounters();
+        saveWeeklyReports();
+        saveLumpWeeks();
+        saveSettings();
+        saveCustomCodes();
+        renderCodeSelect();
+        renderReference();
+        renderEncounterTable();
+        if (state.activeTab === 'analytics') renderAnalytics();
+        if (state.activeTab === 'projections') renderProjections();
+        document.getElementById('modalBackup').classList.replace('flex', 'hidden');
+        showToast(`Restored ${state.encounters.length} visits and all settings`, 'success');
       });
 
       // Close Modals

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wrvu-tracker-v5';
+const CACHE_NAME = 'wrvu-tracker-v7';
 const APP_SHELL = [
   './',
   './index.html',
