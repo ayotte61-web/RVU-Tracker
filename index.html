@@ -77,7 +77,7 @@
         Projections
       </button>
       <button type="button" data-tab="reference" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">
-        2026 CPT Reference (<span id="refCountBadge">66</span>)
+        2026 CPT Reference (<span id="refCountBadge">68</span>)
       </button>
     </div>
   </header>
@@ -136,7 +136,7 @@
           <span id="kpiVariance" class="text-2xl font-bold text-slate-900 tabular-nums">0.00</span>
           <span id="kpiDiscrepancyCount" class="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0 flagged</span>
         </div>
-        <p id="kpiVarianceNote" class="mt-3 text-xs text-slate-500">Enter weekly health system wRVUs to audit</p>
+        <p id="kpiVarianceNote" class="mt-3 text-xs text-slate-500">Enter monthly health system wRVUs to audit</p>
       </div>
     </section>
 
@@ -200,19 +200,19 @@
 
         <!-- Right Column: Weekly Health System Audit + Encounter Log -->
         <div class="lg:col-span-7 space-y-6">
-          <!-- Weekly Health System Reconciliation -->
+          <!-- Monthly Health System Reconciliation -->
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="text-base font-bold text-slate-900">Weekly Health System Reconciliation</h2>
-                <p class="text-xs text-slate-500">Enter your health system's weekly wRVU total (Mon–Sun) to check for discrepancies</p>
+                <h2 class="text-base font-bold text-slate-900">Monthly Health System Reconciliation</h2>
+                <p class="text-xs text-slate-500">Keep logging daily visits; enter your health system's monthly wRVU total to audit</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button id="btnOpenLumpWeek" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition">
-                  + Add Prior Week
+                <button id="btnOpenLumpMonth" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition">
+                  + Add Prior Month
                 </button>
                 <button id="btnLoadSample" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
-                  Load Sample Week
+                  Load Sample Month
                 </button>
                 <button id="btnClearAll" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white text-rose-600 border border-slate-200 hover:bg-rose-50 transition">
                   Clear Log
@@ -224,19 +224,19 @@
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                    <th class="py-2.5 px-3">Week (Mon–Sun)</th>
+                    <th class="py-2.5 px-3">Month</th>
                     <th class="py-2.5 px-3 text-right">Visits</th>
                     <th class="py-2.5 px-3 text-right">CMS wRVU</th>
-                    <th class="py-2.5 px-3 text-right">System Weekly wRVU</th>
+                    <th class="py-2.5 px-3 text-right">System Monthly wRVU</th>
                     <th class="py-2.5 px-3 text-right">Variance</th>
                     <th class="py-2.5 px-3 text-center">Status</th>
                   </tr>
                 </thead>
-                <tbody id="weeklyAuditBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                <tbody id="monthlyAuditBody" class="divide-y divide-slate-100 text-sm"></tbody>
               </table>
             </div>
-            <div id="emptyWeeklyState" class="p-5 text-center text-xs text-slate-500 hidden">
-              Log visits or click <strong>Load Sample Week</strong> to start weekly reconciliation.
+            <div id="emptyMonthlyState" class="p-5 text-center text-xs text-slate-500 hidden">
+              Log visits or click <strong>Load Sample Month</strong> to start monthly reconciliation.
             </div>
           </div>
 
@@ -257,10 +257,10 @@
                   <option value="month">This Month</option>
                 </select>
                 <select id="filterStatus" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-                  <option value="all">All Weekly Audit Statuses</option>
-                  <option value="discrepancy">Discrepancy Weeks</option>
-                  <option value="matched">Matched Weeks</option>
-                  <option value="pending">Pending Weeks</option>
+                  <option value="all">All Monthly Audit Statuses</option>
+                  <option value="discrepancy">Discrepancy Months</option>
+                  <option value="matched">Matched Months</option>
+                  <option value="pending">Pending Months</option>
                 </select>
                 <input id="filterSearch" type="text" placeholder="Filter by code or note..." class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
               </div>
@@ -281,7 +281,7 @@
             </div>
             <div id="emptyLogState" class="p-8 text-center space-y-2 hidden">
               <p class="text-sm font-medium text-slate-700">No encounters logged for this filter.</p>
-              <p class="text-xs text-slate-500">Log a visit on the left, import a CSV, or click <strong>Load Sample Week</strong> to test the audit workflow.</p>
+              <p class="text-xs text-slate-500">Log a visit on the left, import a CSV, or click <strong>Load Sample Month</strong> to test the audit workflow.</p>
             </div>
           </div>
         </div>
@@ -592,37 +592,37 @@
     </div>
   </div>
 
-  <!-- Add Prior Week Lump wRVU Modal -->
-  <div id="modalLumpWeek" class="fixed inset-0 z-40 bg-slate-900/50 hidden items-center justify-center p-4">
+  <!-- Add Prior Month Lump wRVU Modal -->
+  <div id="modalLumpMonth" class="fixed inset-0 z-40 bg-slate-900/50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">Add Prior Week Lump wRVUs</h3>
+        <h3 class="text-base font-bold text-slate-900">Add Prior Month Lump wRVUs</h3>
         <button type="button" class="close-modal text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <p class="text-xs text-slate-600">Enter cumulative weekly wRVUs from prior weeks (auto-grouped into Mon–Sun) to include them in your quarterly bonus and health system reconciliation.</p>
+      <p class="text-xs text-slate-600">Enter cumulative monthly wRVUs from prior months (e.g., Oct or Nov clinic totals) to include them in your quarterly bonus and health system reconciliation.</p>
       <div class="space-y-3">
         <div>
-          <label for="lumpDateInput" class="block text-xs font-medium text-slate-700 mb-1">Any Date in That Week</label>
-          <input id="lumpDateInput" type="date" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label for="lumpMonthInput" class="block text-xs font-medium text-slate-700 mb-1">Month</label>
+          <input id="lumpMonthInput" type="month" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="lumpPersonalWrvu" class="block text-xs font-medium text-slate-700 mb-1">Your Cumulative wRVUs</label>
-            <input id="lumpPersonalWrvu" type="number" step="0.01" min="0" placeholder="e.g. 115.40" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums" />
+            <input id="lumpPersonalWrvu" type="number" step="0.01" min="0" placeholder="e.g. 485.20" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums" />
           </div>
           <div>
             <label for="lumpSystemWrvu" class="block text-xs font-medium text-slate-700 mb-1">System Reported (optional)</label>
-            <input id="lumpSystemWrvu" type="number" step="0.01" min="0" placeholder="e.g. 112.10" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums" />
+            <input id="lumpSystemWrvu" type="number" step="0.01" min="0" placeholder="e.g. 485.20" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums" />
           </div>
         </div>
         <div>
           <label for="lumpNoteInput" class="block text-xs font-medium text-slate-700 mb-1">Note (optional)</label>
-          <input id="lumpNoteInput" type="text" placeholder="e.g. Oct Week 2 prior log" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <input id="lumpNoteInput" type="text" placeholder="e.g. Oct clinic baseline" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" class="close-modal px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
-        <button id="btnSaveLumpWeek" type="button" class="px-4 py-2 text-sm font-semibold bg-teal-600 text-white rounded-lg hover:bg-teal-700">Save Week</button>
+        <button id="btnSaveLumpMonth" type="button" class="px-4 py-2 text-sm font-semibold bg-teal-600 text-white rounded-lg hover:bg-teal-700">Save Month</button>
       </div>
     </div>
   </div>
@@ -745,6 +745,8 @@
       { code: '11103', category: 'Procedures & Diagnostics', desc: 'Tangential (shave) skin biopsy, each addl lesion', wrvu: 0.37, req: 'Add-on to 11102/11104; separately documented lesion site' },
       { code: '11104', category: 'Procedures & Diagnostics', desc: 'Punch skin biopsy, single lesion', wrvu: 0.81, req: 'Full-thickness punch instrument, simple closure included' },
       { code: '11105', category: 'Procedures & Diagnostics', desc: 'Punch skin biopsy, each addl lesion', wrvu: 0.44, req: 'Add-on to 11104; separately documented lesion site' },
+      { code: '11200', category: 'Procedures & Diagnostics', desc: 'Removal of skin tags, up to 15 lesions', wrvu: 0.80, req: 'Any method (snip, cryo, cautery); symptom/medical necessity + count' },
+      { code: '11201', category: 'Procedures & Diagnostics', desc: 'Removal of skin tags, each addl 10 lesions', wrvu: 0.29, req: 'Add-on to 11200 for each additional block of up to 10 skin tags' },
       { code: '12001', category: 'Procedures & Diagnostics', desc: 'Simple laceration repair (<=2.5 cm)', wrvu: 0.82, req: 'Length (<=2.5 cm), anatomical site, and closure method' },
       { code: '10060', category: 'Procedures & Diagnostics', desc: 'Incision & drainage (I&D) of simple abscess', wrvu: 1.19, req: 'Location, incision, drainage, and wound care documented' },
       { code: '10061', category: 'Procedures & Diagnostics', desc: 'Incision & drainage (I&D), complicated or multiple', wrvu: 2.39, req: 'Multiple cavities, carbuncle, drain/packing, or extensive dissection' },
@@ -761,12 +763,14 @@
       { label: 'Preventive & AWV', badge: 'bg-indigo-50/70 hover:bg-indigo-100 border-indigo-200 text-indigo-950', codes: ['99391', '99392', '99393', '99394', '99395', '99396', '99397', 'G0439'] },
       { label: 'TCM & ACP', badge: 'bg-amber-50/70 hover:bg-amber-100 border-amber-200 text-amber-950', codes: ['99495', '99496', '99497'] },
       { label: 'G-Codes & Counseling', badge: 'bg-slate-100 hover:bg-teal-50 border-slate-200 hover:border-teal-300 text-slate-900', codes: ['G2211', '99406', 'G0442', 'G0443', 'G0444', 'G0446', 'G0447', 'G0537', 'G0296'] },
-      { label: 'Office Procedures', badge: 'bg-rose-50/60 hover:bg-rose-100 border-rose-200 text-rose-950', codes: ['11102', '11103', '11104', '11105', '17000', '17003', '17004', '17110', '17111', '20610', '20611', '10060', '10061'] }
+      { label: 'Office Procedures', badge: 'bg-rose-50/60 hover:bg-rose-100 border-rose-200 text-rose-950', codes: ['11102', '11103', '11104', '11105', '11200', '11201', '17000', '17003', '17004', '17110', '17111', '20610', '20611', '10060', '10061'] }
     ];
 
     const STORAGE_KEY_ENCOUNTERS = 'pc_wrvu_encounters_v1';
     const STORAGE_KEY_WEEKLY = 'pc_wrvu_weekly_reports_v1';
     const STORAGE_KEY_LUMP = 'pc_wrvu_lump_weeks_v1';
+    const STORAGE_KEY_MONTHLY = 'pc_wrvu_monthly_reports_v1';
+    const STORAGE_KEY_LUMP_MONTHS = 'pc_wrvu_lump_months_v1';
     const STORAGE_KEY_SETTINGS = 'pc_wrvu_settings_v2';
     const STORAGE_KEY_CUSTOM = 'pc_wrvu_custom_codes_v1';
 
@@ -775,8 +779,8 @@
     let state = {
       catalog: [...DEFAULT_CPT_CATALOG],
       encounters: [],
-      weeklyReports: {},
-      lumpWeeks: {},
+      monthlyReports: {},
+      lumpMonths: {},
       projBasis: 'daily',
       draftItems: [],
       settings: {
@@ -813,10 +817,32 @@
         }
         const savedEnc = localStorage.getItem(STORAGE_KEY_ENCOUNTERS);
         if (savedEnc) state.encounters = JSON.parse(savedEnc);
-        const savedWeekly = localStorage.getItem(STORAGE_KEY_WEEKLY);
-        if (savedWeekly) state.weeklyReports = JSON.parse(savedWeekly);
-        const savedLump = localStorage.getItem(STORAGE_KEY_LUMP);
-        if (savedLump) state.lumpWeeks = JSON.parse(savedLump);
+        const savedMonthly = localStorage.getItem(STORAGE_KEY_MONTHLY);
+        if (savedMonthly) {
+          state.monthlyReports = JSON.parse(savedMonthly);
+        } else {
+          const savedWeekly = localStorage.getItem(STORAGE_KEY_WEEKLY);
+          if (savedWeekly) {
+            Object.entries(JSON.parse(savedWeekly)).forEach(([ws, val]) => {
+              const ym = ws.slice(0, 7);
+              state.monthlyReports[ym] = Number(((state.monthlyReports[ym] || 0) + (Number(val) || 0)).toFixed(2));
+            });
+          }
+        }
+        const savedLumpM = localStorage.getItem(STORAGE_KEY_LUMP_MONTHS);
+        if (savedLumpM) {
+          state.lumpMonths = JSON.parse(savedLumpM);
+        } else {
+          const savedLumpW = localStorage.getItem(STORAGE_KEY_LUMP);
+          if (savedLumpW) {
+            Object.entries(JSON.parse(savedLumpW)).forEach(([ws, info]) => {
+              if (!info) return;
+              const ym = ws.slice(0, 7);
+              const prev = state.lumpMonths[ym] ? Number(state.lumpMonths[ym].wrvu) || 0 : 0;
+              state.lumpMonths[ym] = { wrvu: Number((prev + (Number(info.wrvu) || 0)).toFixed(2)), note: info.note || 'Migrated prior weeks' };
+            });
+          }
+        }
       } catch (e) {
         // Ignore storage restrictions
       }
@@ -826,12 +852,12 @@
       try { localStorage.setItem(STORAGE_KEY_ENCOUNTERS, JSON.stringify(state.encounters)); } catch (e) {}
     }
 
-    function saveWeeklyReports() {
-      try { localStorage.setItem(STORAGE_KEY_WEEKLY, JSON.stringify(state.weeklyReports)); } catch (e) {}
+    function saveMonthlyReports() {
+      try { localStorage.setItem(STORAGE_KEY_MONTHLY, JSON.stringify(state.monthlyReports)); } catch (e) {}
     }
 
-    function saveLumpWeeks() {
-      try { localStorage.setItem(STORAGE_KEY_LUMP, JSON.stringify(state.lumpWeeks)); } catch (e) {}
+    function saveLumpMonths() {
+      try { localStorage.setItem(STORAGE_KEY_LUMP_MONTHS, JSON.stringify(state.lumpMonths)); } catch (e) {}
     }
 
     function getWeekStart(dateStr) {
@@ -906,8 +932,10 @@
       const q = getFiscalQuarterBounds(refDateStr);
       const qEncounters = state.encounters.filter(e => e.date >= q.start && e.date <= q.end);
       let qWrvu = qEncounters.reduce((s, e) => s + e.expectedWrvu, 0);
-      Object.entries(state.lumpWeeks || {}).forEach(([ws, info]) => {
-        if (ws >= q.start && ws <= q.end && info && !Number.isNaN(Number(info.wrvu))) {
+      const qStartYm = q.start.slice(0, 7);
+      const qEndYm = q.end.slice(0, 7);
+      Object.entries(state.lumpMonths || {}).forEach(([ym, info]) => {
+        if (ym >= qStartYm && ym <= qEndYm && info && !Number.isNaN(Number(info.wrvu))) {
           qWrvu += Number(info.wrvu);
         }
       });
@@ -927,41 +955,48 @@
         const q = getFiscalQuarterBounds(e.date);
         if (!seen.has(q.key)) seen.set(q.key, e.date);
       });
-      Object.keys(state.lumpWeeks || {}).forEach(ws => {
-        const q = getFiscalQuarterBounds(ws);
-        if (!seen.has(q.key)) seen.set(q.key, ws);
+      Object.keys(state.lumpMonths || {}).forEach(ym => {
+        const d = `${ym}-01`;
+        const q = getFiscalQuarterBounds(d);
+        if (!seen.has(q.key)) seen.set(q.key, d);
       });
       return Array.from(seen.values())
         .map(d => getQuarterStats(d))
         .sort((a, b) => b.start.localeCompare(a.start));
     }
 
-    function getWeeklySummaries(encountersList) {
+    function formatMonthLabel(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      const d = new Date(y, m - 1, 1);
+      return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    }
+
+    function getMonthlySummaries(encountersList) {
       const map = {};
       encountersList.forEach(enc => {
-        const ws = getWeekStart(enc.date);
-        if (!map[ws]) map[ws] = { weekStart: ws, weekEnd: getWeekEnd(ws), visits: 0, expectedWrvu: 0, hasLump: false, lumpNote: '' };
-        map[ws].visits += 1;
-        map[ws].expectedWrvu += enc.expectedWrvu;
+        const ym = enc.date.slice(0, 7);
+        if (!map[ym]) map[ym] = { month: ym, label: formatMonthLabel(ym), visits: 0, expectedWrvu: 0, hasLump: false, lumpNote: '' };
+        map[ym].visits += 1;
+        map[ym].expectedWrvu += enc.expectedWrvu;
       });
-      Object.entries(state.lumpWeeks || {}).forEach(([ws, info]) => {
+      Object.entries(state.lumpMonths || {}).forEach(([ym, info]) => {
         if (!info) return;
-        if (!map[ws]) map[ws] = { weekStart: ws, weekEnd: getWeekEnd(ws), visits: 0, expectedWrvu: 0, hasLump: false, lumpNote: '' };
-        map[ws].expectedWrvu += Number(info.wrvu) || 0;
-        map[ws].hasLump = true;
-        map[ws].lumpNote = info.note || '';
+        if (!map[ym]) map[ym] = { month: ym, label: formatMonthLabel(ym), visits: 0, expectedWrvu: 0, hasLump: false, lumpNote: '' };
+        map[ym].expectedWrvu += Number(info.wrvu) || 0;
+        map[ym].hasLump = true;
+        map[ym].lumpNote = info.note || '';
       });
-      return Object.values(map).map(w => {
-        const hosp = state.weeklyReports[w.weekStart] !== undefined && state.weeklyReports[w.weekStart] !== null && state.weeklyReports[w.weekStart] !== ''
-          ? Number(state.weeklyReports[w.weekStart])
+      return Object.values(map).map(m => {
+        const sysVal = state.monthlyReports[m.month] !== undefined && state.monthlyReports[m.month] !== null && state.monthlyReports[m.month] !== ''
+          ? Number(state.monthlyReports[m.month])
           : null;
         return {
-          ...w,
-          expectedWrvu: Number(w.expectedWrvu.toFixed(2)),
-          hospitalWrvu: hosp,
-          status: computeStatus(w.expectedWrvu, hosp)
+          ...m,
+          expectedWrvu: Number(m.expectedWrvu.toFixed(2)),
+          systemWrvu: sysVal,
+          status: computeStatus(m.expectedWrvu, sysVal)
         };
-      }).sort((a, b) => b.weekStart.localeCompare(a.weekStart));
+      }).sort((a, b) => b.month.localeCompare(a.month));
     }
 
     function saveSettings() {
@@ -1134,9 +1169,9 @@
           if (enc.date.slice(0, 7) !== TODAY_STR.slice(0, 7)) return false;
         }
         if (status !== 'all') {
-          const ws = getWeekStart(enc.date);
-          const weekSummary = getWeeklySummaries(state.encounters).find(w => w.weekStart === ws);
-          if (!weekSummary || weekSummary.status !== status) return false;
+          const ym = enc.date.slice(0, 7);
+          const mSummary = getMonthlySummaries(state.encounters).find(m => m.month === ym);
+          if (!mSummary || mSummary.status !== status) return false;
         }
         if (search.trim()) {
           const q = search.trim().toLowerCase();
@@ -1152,13 +1187,18 @@
       const encounterOnlyWrvu = filtered.reduce((s, e) => s + e.expectedWrvu, 0);
       let totalWrvu = encounterOnlyWrvu;
       if (state.filters.status === 'all' && !state.filters.search.trim()) {
-        const fy = getFiscalYearBounds(TODAY_STR);
+        const fyStartYm = getFiscalYearBounds(TODAY_STR).start.slice(0, 7);
+        const fyEndYm = getFiscalYearBounds(TODAY_STR).end.slice(0, 7);
         const curQ = getFiscalQuarterBounds(TODAY_STR);
-        Object.entries(state.lumpWeeks || {}).forEach(([ws, info]) => {
+        const curQStartYm = curQ.start.slice(0, 7);
+        const curQEndYm = curQ.end.slice(0, 7);
+        const curYm = TODAY_STR.slice(0, 7);
+        Object.entries(state.lumpMonths || {}).forEach(([ym, info]) => {
           if (!info) return;
           if (state.filters.dateRange === 'all') totalWrvu += Number(info.wrvu) || 0;
-          else if (state.filters.dateRange === 'fy' && ws >= fy.start && ws <= fy.end) totalWrvu += Number(info.wrvu) || 0;
-          else if (state.filters.dateRange === 'quarter' && ws >= curQ.start && ws <= curQ.end) totalWrvu += Number(info.wrvu) || 0;
+          else if (state.filters.dateRange === 'fy' && ym >= fyStartYm && ym <= fyEndYm) totalWrvu += Number(info.wrvu) || 0;
+          else if (state.filters.dateRange === 'quarter' && ym >= curQStartYm && ym <= curQEndYm) totalWrvu += Number(info.wrvu) || 0;
+          else if (state.filters.dateRange === 'month' && ym === curYm) totalWrvu += Number(info.wrvu) || 0;
         });
       }
       const qStats = getQuarterStats(TODAY_STR);
@@ -1203,62 +1243,62 @@
       const l4Pct = estEmCount > 0 ? Math.round((level4PlusCount / estEmCount) * 100) : 0;
       document.getElementById('kpiLevel4Rate').textContent = `99214+ share: ${l4Pct}% of est. E/M`;
 
-      const weeklyList = getWeeklySummaries(state.encounters);
-      const auditedWeeks = weeklyList.filter(w => w.hospitalWrvu !== null);
-      const variance = auditedWeeks.reduce((s, w) => s + (w.hospitalWrvu - w.expectedWrvu), 0);
-      const flagged = weeklyList.filter(w => w.status === 'discrepancy').length;
+      const monthlyList = getMonthlySummaries(state.encounters);
+      const auditedMonths = monthlyList.filter(m => m.systemWrvu !== null);
+      const variance = auditedMonths.reduce((s, m) => s + (m.systemWrvu - m.expectedWrvu), 0);
+      const flagged = monthlyList.filter(m => m.status === 'discrepancy').length;
       const varEl = document.getElementById('kpiVariance');
       varEl.textContent = (variance > 0 ? '+' : '') + variance.toFixed(2);
       varEl.className = `text-2xl font-bold tabular-nums ${variance < -0.01 ? 'text-rose-600' : variance > 0.01 ? 'text-amber-600' : 'text-slate-900'}`;
       const badgeEl = document.getElementById('kpiDiscrepancyCount');
-      badgeEl.textContent = `${flagged} wk${flagged === 1 ? '' : 's'} flagged`;
+      badgeEl.textContent = `${flagged} mo${flagged === 1 ? '' : 's'} flagged`;
       badgeEl.className = `text-xs font-medium px-2 py-0.5 rounded-full ${flagged > 0 ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-600'}`;
-      document.getElementById('kpiVarianceNote').textContent = auditedWeeks.length > 0
-        ? `${auditedWeeks.length} of ${weeklyList.length} week${weeklyList.length === 1 ? '' : 's'} reconciled`
-        : 'Enter weekly health system wRVUs to audit';
+      document.getElementById('kpiVarianceNote').textContent = auditedMonths.length > 0
+        ? `${auditedMonths.length} of ${monthlyList.length} month${monthlyList.length === 1 ? '' : 's'} reconciled`
+        : 'Enter monthly health system wRVUs to audit';
     }
 
-    function renderWeeklyAudit() {
-      const weeklyList = getWeeklySummaries(state.encounters);
-      const tbody = document.getElementById('weeklyAuditBody');
-      const emptyEl = document.getElementById('emptyWeeklyState');
+    function renderMonthlyAudit() {
+      const monthlyList = getMonthlySummaries(state.encounters);
+      const tbody = document.getElementById('monthlyAuditBody');
+      const emptyEl = document.getElementById('emptyMonthlyState');
       tbody.innerHTML = '';
 
-      if (weeklyList.length === 0) {
+      if (monthlyList.length === 0) {
         emptyEl.classList.remove('hidden');
         return;
       }
       emptyEl.classList.add('hidden');
 
-      weeklyList.forEach(w => {
+      monthlyList.forEach(m => {
         const tr = document.createElement('tr');
-        tr.className = w.status === 'discrepancy' ? 'bg-rose-50/40 hover:bg-rose-50/70' : 'hover:bg-slate-50';
-        const hasHosp = w.hospitalWrvu !== null;
-        const variance = hasHosp ? (w.hospitalWrvu - w.expectedWrvu) : null;
+        tr.className = m.status === 'discrepancy' ? 'bg-rose-50/40 hover:bg-rose-50/70' : 'hover:bg-slate-50';
+        const hasSys = m.systemWrvu !== null;
+        const variance = hasSys ? (m.systemWrvu - m.expectedWrvu) : null;
         const varText = variance === null ? '—' : `${variance > 0 ? '+' : ''}${variance.toFixed(2)}`;
         const varColor = variance === null ? 'text-slate-400' : Math.abs(variance) < 0.01 ? 'text-teal-700 font-semibold' : 'text-rose-600 font-semibold';
 
-        const statusBadge = w.status === 'matched'
+        const statusBadge = m.status === 'matched'
           ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-teal-50 text-teal-700 border border-teal-200">Matched</span>'
-          : w.status === 'discrepancy'
+          : m.status === 'discrepancy'
           ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200">Discrepancy</span>'
           : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">Pending</span>';
 
-        const visitLabel = w.hasLump
-          ? `${w.visits > 0 ? w.visits + ' + ' : ''}<span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200 text-[10px] font-semibold">Lump</span>`
-          : `${w.visits}`;
-        const delLumpBtn = w.hasLump
-          ? ` <button type="button" data-del-lump="${w.weekStart}" class="del-lump-btn text-slate-400 hover:text-rose-600 ml-1" title="Remove lump entry">✕</button>`
+        const visitLabel = m.hasLump
+          ? `${m.visits > 0 ? m.visits + ' + ' : ''}<span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200 text-[10px] font-semibold">Lump</span>`
+          : `${m.visits}`;
+        const delLumpBtn = m.hasLump
+          ? ` <button type="button" data-del-lump-month="${m.month}" class="del-lump-btn text-slate-400 hover:text-rose-600 ml-1" title="Remove lump entry">✕</button>`
           : '';
         tr.innerHTML = `
           <td class="py-2.5 px-3 whitespace-nowrap">
-            <div class="text-xs font-semibold text-slate-900 tabular-nums">${w.weekStart} to ${w.weekEnd}${delLumpBtn}</div>
-            ${w.lumpNote ? `<div class="text-[11px] text-slate-500">${w.lumpNote}</div>` : ''}
+            <div class="text-xs font-semibold text-slate-900 tabular-nums">${m.label} <span class="text-[11px] font-normal text-slate-400">(${m.month})</span>${delLumpBtn}</div>
+            ${m.lumpNote ? `<div class="text-[11px] text-slate-500">${m.lumpNote}</div>` : ''}
           </td>
           <td class="py-2.5 px-3 text-right text-xs text-slate-600 tabular-nums">${visitLabel}</td>
-          <td class="py-2.5 px-3 text-right font-semibold text-slate-900 tabular-nums">${w.expectedWrvu.toFixed(2)}</td>
+          <td class="py-2.5 px-3 text-right font-semibold text-slate-900 tabular-nums">${m.expectedWrvu.toFixed(2)}</td>
           <td class="py-2.5 px-3 text-right">
-            <input type="number" step="0.01" min="0" data-week-start="${w.weekStart}" value="${hasHosp ? w.hospitalWrvu.toFixed(2) : ''}" placeholder="Enter total" class="weekly-hosp-input w-24 text-right rounded border border-slate-300 px-2 py-1 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white" />
+            <input type="number" step="0.01" min="0" data-month="${m.month}" value="${hasSys ? m.systemWrvu.toFixed(2) : ''}" placeholder="Enter total" class="monthly-sys-input w-24 text-right rounded border border-slate-300 px-2 py-1 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white" />
           </td>
           <td class="py-2.5 px-3 text-right text-xs tabular-nums ${varColor}">${varText}</td>
           <td class="py-2.5 px-3 text-center">${statusBadge}</td>
@@ -1268,7 +1308,7 @@
     }
 
     function renderEncounterTable() {
-      renderWeeklyAudit();
+      renderMonthlyAudit();
       const filtered = getFilteredEncounters();
       renderKPIs(filtered);
 
@@ -1394,10 +1434,10 @@
       });
 
       const g2211Rate = eligibleEmCount > 0 ? Math.round((g2211Count / eligibleEmCount) * 100) : 0;
-      const weeklyList = getWeeklySummaries(state.encounters);
-      const totalDiscrepancies = weeklyList.filter(w => w.status === 'discrepancy').length;
-      const missingWrvu = weeklyList.reduce((s, w) => {
-        if (w.hospitalWrvu !== null && w.hospitalWrvu < w.expectedWrvu) return s + (w.expectedWrvu - w.hospitalWrvu);
+      const monthlyList = getMonthlySummaries(state.encounters);
+      const totalDiscrepancies = monthlyList.filter(m => m.status === 'discrepancy').length;
+      const missingWrvu = monthlyList.reduce((s, m) => {
+        if (m.systemWrvu !== null && m.systemWrvu < m.expectedWrvu) return s + (m.expectedWrvu - m.systemWrvu);
         return s;
       }, 0);
 
@@ -1412,7 +1452,7 @@
         <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
           <p class="text-xs font-medium text-slate-500">Uncredited System wRVUs</p>
           <p class="text-xl font-bold text-rose-600 mt-1 tabular-nums">${missingWrvu.toFixed(2)}</p>
-          <p class="text-xs text-slate-500 mt-1">${totalDiscrepancies} week${totalDiscrepancies === 1 ? '' : 's'} with system discrepancy ($${Math.round(missingWrvu * impactRate).toLocaleString()} at $${impactRate.toFixed(2)}/wRVU)</p>
+          <p class="text-xs text-slate-500 mt-1">${totalDiscrepancies} month${totalDiscrepancies === 1 ? '' : 's'} with system discrepancy ($${Math.round(missingWrvu * impactRate).toLocaleString()} at $${impactRate.toFixed(2)}/wRVU)</p>
         </div>
         <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
           <p class="text-xs font-medium text-slate-500">${qStats.label} (${qStats.rangeLabel}) Bonus</p>
@@ -1570,7 +1610,7 @@
 
     function loadSampleDay() {
       const d1 = TODAY_STR;
-      const ws = getWeekStart(d1);
+      const ym = d1.slice(0, 7);
       const samples = [
         { codes: ['99214', 'G2211'], note: 'HTN + T2DM med titration' },
         { codes: ['G0439', '99214', 'G2211'], note: 'Medicare AWV + knee OA (Mod 25)' },
@@ -1595,27 +1635,28 @@
           expectedWrvu
         });
       });
-      // Simulate hospital report missing G2211 (0.33) + 69210 (0.59) = -0.92 wRVU
-      state.weeklyReports[ws] = Number((addedSum - 0.92).toFixed(2));
+      // Simulate health system report missing G2211 (0.33) + 69210 (0.59) = -0.92 wRVU
+      const prevSys = Number(state.monthlyReports[ym]) || 0;
+      state.monthlyReports[ym] = Number((prevSys + addedSum - 0.92).toFixed(2));
       saveEncounters();
-      saveWeeklyReports();
+      saveMonthlyReports();
       renderEncounterTable();
       if (state.activeTab === 'analytics') renderAnalytics();
-      showToast('Loaded 6 sample visits with a -0.92 weekly system discrepancy', 'success');
+      showToast('Loaded 6 sample visits with a -0.92 monthly system discrepancy', 'success');
     }
 
     function exportCsv() {
-      const rows = [['Date', 'Note', 'Codes', 'CMS_Expected_wRVU', 'Week_Start']];
+      const rows = [['Date', 'Note', 'Codes', 'CMS_Expected_wRVU', 'Month']];
       getFilteredEncounters().forEach(e => {
         const codeList = e.items.map(i => `${i.code}${i.mod25 ? '-25' : ''}${i.qty > 1 ? 'x' + i.qty : ''}`).join('+');
-        rows.push([e.date, `"${(e.note || '').replace(/"/g, '""')}"`, codeList, e.expectedWrvu.toFixed(2), getWeekStart(e.date)]);
+        rows.push([e.date, `"${(e.note || '').replace(/"/g, '""')}"`, codeList, e.expectedWrvu.toFixed(2), e.date.slice(0, 7)]);
       });
       rows.push([]);
-      rows.push(['Week_Start', 'Week_End', 'Visits', 'CMS_Weekly_wRVU', 'System_Weekly_wRVU', 'Weekly_Variance', 'Audit_Status']);
-      getWeeklySummaries(state.encounters).forEach(w => {
-        const hosp = w.hospitalWrvu !== null ? w.hospitalWrvu.toFixed(2) : '';
-        const variance = w.hospitalWrvu !== null ? (w.hospitalWrvu - w.expectedWrvu).toFixed(2) : '';
-        rows.push([w.weekStart, w.weekEnd, w.visits, w.expectedWrvu.toFixed(2), hosp, variance, w.status]);
+      rows.push(['Month', 'Visits', 'CMS_Monthly_wRVU', 'System_Monthly_wRVU', 'Monthly_Variance', 'Audit_Status']);
+      getMonthlySummaries(state.encounters).forEach(m => {
+        const sys = m.systemWrvu !== null ? m.systemWrvu.toFixed(2) : '';
+        const variance = m.systemWrvu !== null ? (m.systemWrvu - m.expectedWrvu).toFixed(2) : '';
+        rows.push([m.month, m.visits, m.expectedWrvu.toFixed(2), sys, variance, m.status]);
       });
       const csv = rows.map(r => r.join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1701,6 +1742,10 @@
           section = 'weekly';
           return;
         }
+        if (lower0 === 'month') {
+          section = 'monthly';
+          return;
+        }
         if (lower0 === 'date') {
           section = 'encounters';
           const codesIdx = parts.findIndex(p => p.toLowerCase() === 'codes');
@@ -1717,7 +1762,17 @@
           const ws = parts[0];
           const hospRaw = parts[4];
           if (ws && /^\d{4}-\d{2}-\d{2}$/.test(ws) && hospRaw !== undefined && hospRaw !== '' && !Number.isNaN(Number(hospRaw))) {
-            state.weeklyReports[ws] = Number(hospRaw);
+            const ym = ws.slice(0, 7);
+            state.monthlyReports[ym] = Number(((state.monthlyReports[ym] || 0) + Number(hospRaw)).toFixed(2));
+            weeksImported += 1;
+          }
+          return;
+        }
+        if (section === 'monthly') {
+          const ym = parts[0];
+          const sysRaw = parts[3];
+          if (ym && /^\d{4}-\d{2}$/.test(ym) && sysRaw !== undefined && sysRaw !== '' && !Number.isNaN(Number(sysRaw))) {
+            state.monthlyReports[ym] = Number(sysRaw);
             weeksImported += 1;
           }
           return;
@@ -1754,11 +1809,11 @@
 
       if (imported > 0 || weeksImported > 0) {
         saveEncounters();
-        if (weeksImported > 0) saveWeeklyReports();
+        if (weeksImported > 0) saveMonthlyReports();
         renderEncounterTable();
         if (state.activeTab === 'analytics') renderAnalytics();
         const msg = weeksImported > 0
-          ? `Imported ${imported} visit${imported === 1 ? '' : 's'} and ${weeksImported} weekly report${weeksImported === 1 ? '' : 's'}`
+          ? `Imported ${imported} visit${imported === 1 ? '' : 's'} and ${weeksImported} monthly report${weeksImported === 1 ? '' : 's'}`
           : `Imported ${imported} encounter${imported === 1 ? '' : 's'}`;
         showToast(msg, 'success');
       } else {
@@ -1832,17 +1887,17 @@
         showToast(`Logged ${expectedWrvu.toFixed(2)} wRVUs`, 'success');
       });
 
-      // Inline weekly hospital wRVU edit
-      document.getElementById('weeklyAuditBody').addEventListener('change', (e) => {
-        if (!e.target.classList.contains('weekly-hosp-input')) return;
-        const ws = e.target.dataset.weekStart;
+      // Inline monthly health system wRVU edit
+      document.getElementById('monthlyAuditBody').addEventListener('change', (e) => {
+        if (!e.target.classList.contains('monthly-sys-input')) return;
+        const ym = e.target.dataset.month;
         const val = e.target.value.trim();
         if (val !== '' && !Number.isNaN(Number(val))) {
-          state.weeklyReports[ws] = Number(val);
+          state.monthlyReports[ym] = Number(val);
         } else {
-          delete state.weeklyReports[ws];
+          delete state.monthlyReports[ym];
         }
-        saveWeeklyReports();
+        saveMonthlyReports();
         renderEncounterTable();
         if (state.activeTab === 'analytics') renderAnalytics();
       });
@@ -1892,11 +1947,11 @@
       });
       document.getElementById('btnConfirmClear').addEventListener('click', () => {
         state.encounters = [];
-        state.weeklyReports = {};
-        state.lumpWeeks = {};
+        state.monthlyReports = {};
+        state.lumpMonths = {};
         saveEncounters();
-        saveWeeklyReports();
-        saveLumpWeeks();
+        saveMonthlyReports();
+        saveLumpMonths();
         renderEncounterTable();
         if (state.activeTab === 'analytics') renderAnalytics();
         document.getElementById('modalConfirmClear').classList.replace('flex', 'hidden');
@@ -2046,17 +2101,16 @@
         showToast(`Added ${code} (${wrvu.toFixed(2)} wRVU)`, 'success');
       });
 
-      // Lump Prior Week Modal & Delete Handler
-      document.getElementById('btnOpenLumpWeek').addEventListener('click', () => {
-        document.getElementById('lumpDateInput').value = TODAY_STR;
+      // Lump Prior Month Modal & Delete Handler
+      document.getElementById('btnOpenLumpMonth').addEventListener('click', () => {
+        document.getElementById('lumpMonthInput').value = TODAY_STR.slice(0, 7);
         document.getElementById('lumpPersonalWrvu').value = '';
         document.getElementById('lumpSystemWrvu').value = '';
         document.getElementById('lumpNoteInput').value = '';
-        document.getElementById('modalLumpWeek').classList.replace('hidden', 'flex');
+        document.getElementById('modalLumpMonth').classList.replace('hidden', 'flex');
       });
-      document.getElementById('btnSaveLumpWeek').addEventListener('click', () => {
-        const dStr = document.getElementById('lumpDateInput').value || TODAY_STR;
-        const ws = getWeekStart(dStr);
+      document.getElementById('btnSaveLumpMonth').addEventListener('click', () => {
+        const ym = document.getElementById('lumpMonthInput').value || TODAY_STR.slice(0, 7);
         const personalRaw = document.getElementById('lumpPersonalWrvu').value.trim();
         const sysRaw = document.getElementById('lumpSystemWrvu').value.trim();
         const note = document.getElementById('lumpNoteInput').value.trim();
@@ -2066,27 +2120,27 @@
           return;
         }
         if (personalRaw !== '' && !Number.isNaN(Number(personalRaw))) {
-          state.lumpWeeks[ws] = { wrvu: Math.max(0, Number(personalRaw)), note };
-          saveLumpWeeks();
+          state.lumpMonths[ym] = { wrvu: Math.max(0, Number(personalRaw)), note };
+          saveLumpMonths();
         }
         if (sysRaw !== '' && !Number.isNaN(Number(sysRaw))) {
-          state.weeklyReports[ws] = Math.max(0, Number(sysRaw));
-          saveWeeklyReports();
+          state.monthlyReports[ym] = Math.max(0, Number(sysRaw));
+          saveMonthlyReports();
         }
         renderEncounterTable();
         if (state.activeTab === 'analytics') renderAnalytics();
-        document.getElementById('modalLumpWeek').classList.replace('flex', 'hidden');
-        showToast(`Saved week of ${ws}`, 'success');
+        document.getElementById('modalLumpMonth').classList.replace('flex', 'hidden');
+        showToast(`Saved ${formatMonthLabel(ym)}`, 'success');
       });
-      document.getElementById('weeklyAuditBody').addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-del-lump]');
+      document.getElementById('monthlyAuditBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-del-lump-month]');
         if (!btn) return;
-        const ws = btn.dataset.delLump;
-        delete state.lumpWeeks[ws];
-        saveLumpWeeks();
+        const ym = btn.dataset.delLumpMonth;
+        delete state.lumpMonths[ym];
+        saveLumpMonths();
         renderEncounterTable();
         if (state.activeTab === 'analytics') renderAnalytics();
-        showToast(`Removed lump entry for week of ${ws}`);
+        showToast(`Removed lump entry for ${formatMonthLabel(ym)}`);
       });
 
       // Projections Tab Controls
@@ -2123,18 +2177,18 @@
         });
       });
       document.getElementById('btnProjUseCurrent').addEventListener('click', () => {
-        const weeklyList = getWeeklySummaries(state.encounters);
-        if (weeklyList.length === 0) {
-          showToast('Log at least one week first', 'error');
+        const monthlyList = getMonthlySummaries(state.encounters);
+        if (monthlyList.length === 0) {
+          showToast('Log at least one month first', 'error');
           return;
         }
-        const total = weeklyList.reduce((s, w) => s + w.expectedWrvu, 0);
-        const avgWeekly = total / weeklyList.length;
+        const total = monthlyList.reduce((s, m) => s + m.expectedWrvu, 0);
+        const avgMonthly = total / monthlyList.length;
         const daysPerWk = Math.max(1, Number(document.getElementById('projDaysPerWeek').value) || 4);
         const weeksPerYr = Math.max(1, Number(document.getElementById('projWeeksPerYear').value) || 48);
-        let pace = avgWeekly;
-        if (state.projBasis === 'daily') pace = avgWeekly / daysPerWk;
-        else if (state.projBasis === 'monthly') pace = (avgWeekly * weeksPerYr) / 12;
+        let pace = avgMonthly;
+        if (state.projBasis === 'daily') pace = (avgMonthly * 12) / (daysPerWk * weeksPerYr);
+        else if (state.projBasis === 'weekly') pace = (avgMonthly * 12) / weeksPerYr;
         document.getElementById('projPaceInput').value = pace.toFixed(2);
         renderProjections();
       });
@@ -2144,10 +2198,10 @@
 
       document.getElementById('btnOpenBackup').addEventListener('click', () => {
         const customCount = state.catalog.filter(c => !DEFAULT_CPT_CATALOG.some(d => d.code === c.code)).length;
-        const weekCount = Object.keys(state.weeklyReports || {}).length;
-        const lumpCount = Object.keys(state.lumpWeeks || {}).length;
+        const monthCount = Object.keys(state.monthlyReports || {}).length;
+        const lumpCount = Object.keys(state.lumpMonths || {}).length;
         document.getElementById('backupSummaryText').textContent =
-          `${state.encounters.length} visits · ${weekCount} weekly reports · ${lumpCount} lump weeks · ${customCount} custom codes`;
+          `${state.encounters.length} visits · ${monthCount} monthly reports · ${lumpCount} lump months · ${customCount} custom codes`;
         pendingRestoreData = null;
         document.getElementById('restoreFileInput').value = '';
         document.getElementById('modalBackup').classList.replace('hidden', 'flex');
@@ -2156,11 +2210,11 @@
       document.getElementById('btnDownloadBackup').addEventListener('click', () => {
         const customCodes = state.catalog.filter(c => !DEFAULT_CPT_CATALOG.some(d => d.code === c.code));
         const payload = {
-          version: 2,
+          version: 3,
           exportedAt: new Date().toISOString(),
           encounters: state.encounters,
-          weeklyReports: state.weeklyReports,
-          lumpWeeks: state.lumpWeeks,
+          monthlyReports: state.monthlyReports,
+          lumpMonths: state.lumpMonths,
           settings: state.settings,
           customCodes
         };
@@ -2204,8 +2258,22 @@
           return;
         }
         state.encounters = Array.isArray(pendingRestoreData.encounters) ? pendingRestoreData.encounters : [];
-        state.weeklyReports = (pendingRestoreData.weeklyReports && typeof pendingRestoreData.weeklyReports === 'object') ? pendingRestoreData.weeklyReports : {};
-        state.lumpWeeks = (pendingRestoreData.lumpWeeks && typeof pendingRestoreData.lumpWeeks === 'object') ? pendingRestoreData.lumpWeeks : {};
+        state.monthlyReports = (pendingRestoreData.monthlyReports && typeof pendingRestoreData.monthlyReports === 'object') ? pendingRestoreData.monthlyReports : {};
+        if (Object.keys(state.monthlyReports).length === 0 && pendingRestoreData.weeklyReports) {
+          Object.entries(pendingRestoreData.weeklyReports).forEach(([ws, val]) => {
+            const ym = ws.slice(0, 7);
+            state.monthlyReports[ym] = Number(((state.monthlyReports[ym] || 0) + (Number(val) || 0)).toFixed(2));
+          });
+        }
+        state.lumpMonths = (pendingRestoreData.lumpMonths && typeof pendingRestoreData.lumpMonths === 'object') ? pendingRestoreData.lumpMonths : {};
+        if (Object.keys(state.lumpMonths).length === 0 && pendingRestoreData.lumpWeeks) {
+          Object.entries(pendingRestoreData.lumpWeeks).forEach(([ws, info]) => {
+            if (!info) return;
+            const ym = ws.slice(0, 7);
+            const prev = state.lumpMonths[ym] ? Number(state.lumpMonths[ym].wrvu) || 0 : 0;
+            state.lumpMonths[ym] = { wrvu: Number((prev + (Number(info.wrvu) || 0)).toFixed(2)), note: info.note || 'Migrated prior weeks' };
+          });
+        }
         if (pendingRestoreData.settings && typeof pendingRestoreData.settings === 'object') {
           state.settings = { ...state.settings, ...pendingRestoreData.settings };
         }
@@ -2216,8 +2284,8 @@
           });
         }
         saveEncounters();
-        saveWeeklyReports();
-        saveLumpWeeks();
+        saveMonthlyReports();
+        saveLumpMonths();
         saveSettings();
         saveCustomCodes();
         renderCodeSelect();
