@@ -226,7 +226,7 @@
                   <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     <th class="py-2.5 px-3">Month</th>
                     <th class="py-2.5 px-3 text-right">Visits</th>
-                    <th class="py-2.5 px-3 text-right">CMS wRVU</th>
+                    <th class="py-2.5 px-3 text-right">Self-Tracked</th>
                     <th class="py-2.5 px-3 text-right">System Monthly wRVU</th>
                     <th class="py-2.5 px-3 text-right">Variance</th>
                     <th class="py-2.5 px-3 text-center">Status</th>
@@ -272,7 +272,7 @@
                   <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     <th class="py-2.5 px-3">Date / Note</th>
                     <th class="py-2.5 px-3">CPT Codes</th>
-                    <th class="py-2.5 px-3 text-right">CMS wRVU</th>
+                    <th class="py-2.5 px-3 text-right">Self-Tracked</th>
                     <th class="py-2.5 px-3 text-right"></th>
                   </tr>
                 </thead>
@@ -295,7 +295,7 @@
           <div class="flex items-center justify-between mb-4">
             <div>
               <h3 class="text-base font-bold text-slate-900">Daily wRVU Production vs. Target</h3>
-              <p class="text-xs text-slate-500">CMS 2026 expected wRVUs by service date</p>
+              <p class="text-xs text-slate-500">Self-tracked wRVUs by service date (2026 CMS MPFS values)</p>
             </div>
           </div>
           <div class="relative h-72">
@@ -332,7 +332,7 @@
               <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 <th class="py-2.5 px-3">Quarter</th>
                 <th class="py-2.5 px-3 text-right">System wRVUs</th>
-                <th class="py-2.5 px-3 text-right">CMS Logged</th>
+                <th class="py-2.5 px-3 text-right">Self-Tracked</th>
                 <th class="py-2.5 px-3 text-right">Active Rate</th>
                 <th class="py-2.5 px-3 text-right">To Next Tier</th>
                 <th class="py-2.5 px-3 text-right">Est. Bonus</th>
@@ -1248,9 +1248,9 @@
       document.getElementById('kpiAnnualProgress').style.width = `${qPct.toFixed(1)}%`;
       document.getElementById('kpiAnnualLabel').textContent = qStats.isTiered
         ? (qStats.rate === 0 && qStats.toNext !== null
-          ? `${qStats.label}: ${qStats.qWrvu.toFixed(1)} sys · ${qStats.toNext.toFixed(1)} to bonus (CMS: ${encounterOnlyWrvu.toFixed(1)})`
-          : `${qStats.label} ($${qStats.rate.toFixed(2)}/wRVU)${qStats.toNext !== null ? ` · ${qStats.toNext.toFixed(1)} to next` : ' · Top tier'} (CMS: ${encounterOnlyWrvu.toFixed(1)})`)
-        : `${qStats.label}: ${qPct.toFixed(1)}% of ${qTarget.toFixed(0)} qtr target (CMS: ${encounterOnlyWrvu.toFixed(1)})`;
+          ? `${qStats.label}: ${qStats.qWrvu.toFixed(1)} sys · ${qStats.toNext.toFixed(1)} to bonus (Self-Tracked: ${encounterOnlyWrvu.toFixed(1)})`
+          : `${qStats.label} ($${qStats.rate.toFixed(2)}/wRVU)${qStats.toNext !== null ? ` · ${qStats.toNext.toFixed(1)} to next` : ' · Top tier'} (Self-Tracked: ${encounterOnlyWrvu.toFixed(1)})`)
+        : `${qStats.label}: ${qPct.toFixed(1)}% of ${qTarget.toFixed(0)} qtr target (Self-Tracked: ${encounterOnlyWrvu.toFixed(1)})`;
 
       const todayEnc = state.encounters.filter(e => e.date === TODAY_STR);
       const todayWrvu = todayEnc.reduce((s, e) => s + e.expectedWrvu, 0);
@@ -1425,7 +1425,7 @@
           labels: sortedDates.length ? sortedDates : ['No Data'],
           datasets: [
             {
-              label: 'CMS wRVUs',
+              label: 'Self-Tracked wRVUs',
               data: dailyValues.length ? dailyValues : [0],
               backgroundColor: '#0d9488',
               borderRadius: 6
@@ -1683,13 +1683,13 @@
     }
 
     function exportCsv() {
-      const rows = [['Date', 'Note', 'Codes', 'CMS_Expected_wRVU', 'Month']];
+      const rows = [['Date', 'Note', 'Codes', 'Self_Tracked_wRVU', 'Month']];
       getFilteredEncounters().forEach(e => {
         const codeList = e.items.map(i => `${i.code}${i.mod25 ? '-25' : ''}${i.qty > 1 ? 'x' + i.qty : ''}`).join('+');
         rows.push([e.date, `"${(e.note || '').replace(/"/g, '""')}"`, codeList, e.expectedWrvu.toFixed(2), e.date.slice(0, 7)]);
       });
       rows.push([]);
-      rows.push(['Month', 'Visits', 'CMS_Monthly_wRVU', 'System_Monthly_wRVU', 'Monthly_Variance', 'Audit_Status']);
+      rows.push(['Month', 'Visits', 'Self_Tracked_Monthly_wRVU', 'System_Monthly_wRVU', 'Monthly_Variance', 'Audit_Status']);
       getMonthlySummaries(state.encounters).forEach(m => {
         const sys = m.systemWrvu !== null ? m.systemWrvu.toFixed(2) : '';
         const variance = m.systemWrvu !== null ? (m.systemWrvu - m.expectedWrvu).toFixed(2) : '';
