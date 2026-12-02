@@ -87,7 +87,7 @@
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
         <div class="flex items-center justify-between text-xs font-medium text-slate-500">
-          <span>Filtered CMS wRVUs</span>
+          <span>System wRVUs (Comp Basis)</span>
           <i data-lucide="bar-chart-2" class="w-4 h-4 text-teal-600"></i>
         </div>
         <div class="mt-2 flex items-baseline gap-2">
@@ -205,7 +205,7 @@
             <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 class="text-base font-bold text-slate-900">Monthly Health System Reconciliation</h2>
-                <p class="text-xs text-slate-500">Keep logging daily visits; enter your health system's monthly wRVU total to audit</p>
+                <p class="text-xs text-slate-500">Keep logging daily visits; use <strong>+Wk</strong> to add weekly admin metrics or enter the monthly total for bonus &amp; audit</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button id="btnOpenLumpMonth" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition">
@@ -324,15 +324,15 @@
       <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
         <div>
           <h3 class="text-base font-bold text-slate-900">Quarterly Bonus Estimate (FY Oct 1)</h3>
-          <p class="text-xs text-slate-500">Marginal bonus calculated per fiscal quarter above your 40% base threshold</p>
+          <p class="text-xs text-slate-500">Marginal bonus calculated from <strong>System Reported wRVUs</strong> per fiscal quarter above your 40% base threshold</p>
         </div>
         <div class="overflow-x-auto border border-slate-200 rounded-lg">
           <table class="w-full text-left border-collapse text-sm">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 <th class="py-2.5 px-3">Quarter</th>
-                <th class="py-2.5 px-3 text-right">Visits</th>
-                <th class="py-2.5 px-3 text-right">Logged wRVUs</th>
+                <th class="py-2.5 px-3 text-right">System wRVUs</th>
+                <th class="py-2.5 px-3 text-right">CMS Logged</th>
                 <th class="py-2.5 px-3 text-right">Active Rate</th>
                 <th class="py-2.5 px-3 text-right">To Next Tier</th>
                 <th class="py-2.5 px-3 text-right">Est. Bonus</th>
@@ -662,6 +662,25 @@
     </div>
   </div>
 
+  <!-- Add Weekly Admin Metric Modal -->
+  <div id="modalAddAdminWeek" class="fixed inset-0 z-40 bg-slate-900/50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-sm w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 id="addAdminWeekTitle" class="text-base font-bold text-slate-900">Add Weekly Admin wRVUs</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-xs text-slate-600">Add your practice administrator's weekly reported wRVU figure to this month's running total.</p>
+      <div>
+        <label for="inputAdminWeekWrvu" class="block text-xs font-medium text-slate-700 mb-1">Weekly Admin Reported wRVUs</label>
+        <input id="inputAdminWeekWrvu" type="number" step="0.01" min="0" placeholder="e.g. 124.50" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" class="close-modal px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+        <button id="btnConfirmAddAdminWeek" type="button" class="px-4 py-2 text-sm font-semibold bg-teal-600 text-white rounded-lg hover:bg-teal-700">Add to Month</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Confirm Clear Modal -->
   <div id="modalConfirmClear" class="fixed inset-0 z-40 bg-slate-900/50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-xl max-w-sm w-full p-5 space-y-4 shadow-xl">
@@ -930,21 +949,30 @@
 
     function getQuarterStats(refDateStr = TODAY_STR) {
       const q = getFiscalQuarterBounds(refDateStr);
-      const qEncounters = state.encounters.filter(e => e.date >= q.start && e.date <= q.end);
-      let qWrvu = qEncounters.reduce((s, e) => s + e.expectedWrvu, 0);
       const qStartYm = q.start.slice(0, 7);
       const qEndYm = q.end.slice(0, 7);
+
+      const qEncounters = state.encounters.filter(e => e.date >= q.start && e.date <= q.end);
+      let cmsWrvu = qEncounters.reduce((s, e) => s + e.expectedWrvu, 0);
       Object.entries(state.lumpMonths || {}).forEach(([ym, info]) => {
         if (ym >= qStartYm && ym <= qEndYm && info && !Number.isNaN(Number(info.wrvu))) {
-          qWrvu += Number(info.wrvu);
+          cmsWrvu += Number(info.wrvu);
         }
       });
+
+      let sysWrvu = 0;
+      Object.entries(state.monthlyReports || {}).forEach(([ym, val]) => {
+        if (ym >= qStartYm && ym <= qEndYm && val !== null && val !== '' && !Number.isNaN(Number(val))) {
+          sysWrvu += Number(val);
+        }
+      });
+
       if (state.settings.compMode === 'tiered') {
-        const res = calculateMarginalComp(qWrvu, state.settings.tiers);
-        return { ...q, qWrvu, visits: qEncounters.length, ...res, isTiered: true };
+        const res = calculateMarginalComp(sysWrvu, state.settings.tiers);
+        return { ...q, qWrvu: sysWrvu, cmsWrvu, visits: qEncounters.length, ...res, isTiered: true };
       }
       const rate = Math.max(0, Number(state.settings.ratePerWrvu) || 0);
-      return { ...q, qWrvu, visits: qEncounters.length, comp: qWrvu * rate, tierNum: 1, rate, toNext: null, isTiered: false };
+      return { ...q, qWrvu: sysWrvu, cmsWrvu, visits: qEncounters.length, comp: sysWrvu * rate, tierNum: 1, rate, toNext: null, isTiered: false };
     }
 
     function getAllQuarterSummaries() {
@@ -956,6 +984,11 @@
         if (!seen.has(q.key)) seen.set(q.key, e.date);
       });
       Object.keys(state.lumpMonths || {}).forEach(ym => {
+        const d = `${ym}-01`;
+        const q = getFiscalQuarterBounds(d);
+        if (!seen.has(q.key)) seen.set(q.key, d);
+      });
+      Object.keys(state.monthlyReports || {}).forEach(ym => {
         const d = `${ym}-01`;
         const q = getFiscalQuarterBounds(d);
         if (!seen.has(q.key)) seen.set(q.key, d);
@@ -1185,38 +1218,39 @@
 
     function renderKPIs(filtered) {
       const encounterOnlyWrvu = filtered.reduce((s, e) => s + e.expectedWrvu, 0);
-      let totalWrvu = encounterOnlyWrvu;
-      if (state.filters.status === 'all' && !state.filters.search.trim()) {
-        const fyStartYm = getFiscalYearBounds(TODAY_STR).start.slice(0, 7);
-        const fyEndYm = getFiscalYearBounds(TODAY_STR).end.slice(0, 7);
-        const curQ = getFiscalQuarterBounds(TODAY_STR);
-        const curQStartYm = curQ.start.slice(0, 7);
-        const curQEndYm = curQ.end.slice(0, 7);
-        const curYm = TODAY_STR.slice(0, 7);
-        Object.entries(state.lumpMonths || {}).forEach(([ym, info]) => {
-          if (!info) return;
-          if (state.filters.dateRange === 'all') totalWrvu += Number(info.wrvu) || 0;
-          else if (state.filters.dateRange === 'fy' && ym >= fyStartYm && ym <= fyEndYm) totalWrvu += Number(info.wrvu) || 0;
-          else if (state.filters.dateRange === 'quarter' && ym >= curQStartYm && ym <= curQEndYm) totalWrvu += Number(info.wrvu) || 0;
-          else if (state.filters.dateRange === 'month' && ym === curYm) totalWrvu += Number(info.wrvu) || 0;
-        });
-      }
+      const fyStartYm = getFiscalYearBounds(TODAY_STR).start.slice(0, 7);
+      const fyEndYm = getFiscalYearBounds(TODAY_STR).end.slice(0, 7);
+      const curQ = getFiscalQuarterBounds(TODAY_STR);
+      const curQStartYm = curQ.start.slice(0, 7);
+      const curQEndYm = curQ.end.slice(0, 7);
+      const curYm = TODAY_STR.slice(0, 7);
+
+      let sysTotalWrvu = 0;
+      Object.entries(state.monthlyReports || {}).forEach(([ym, val]) => {
+        if (val === null || val === '' || Number.isNaN(Number(val))) return;
+        const n = Number(val);
+        if (state.filters.dateRange === 'all' || state.filters.dateRange === 'today' || state.filters.dateRange === 'week') sysTotalWrvu += n;
+        else if (state.filters.dateRange === 'fy' && ym >= fyStartYm && ym <= fyEndYm) sysTotalWrvu += n;
+        else if (state.filters.dateRange === 'quarter' && ym >= curQStartYm && ym <= curQEndYm) sysTotalWrvu += n;
+        else if (state.filters.dateRange === 'month' && ym === curYm) sysTotalWrvu += n;
+      });
+
       const qStats = getQuarterStats(TODAY_STR);
-      const estComp = qStats.isTiered ? qStats.comp : (totalWrvu * qStats.rate);
+      const estComp = qStats.isTiered ? qStats.comp : (sysTotalWrvu * qStats.rate);
       const baseTier = (state.settings.tiers && state.settings.tiers[0] && state.settings.tiers[0].max) ? Number(state.settings.tiers[0].max) : (state.settings.annualTarget / 4);
       const qTarget = qStats.isTiered ? baseTier : (state.settings.annualTarget / 4);
       const qPct = qTarget > 0 ? Math.min(100, (qStats.qWrvu / qTarget) * 100) : 0;
 
-      document.getElementById('kpiTotalWrvu').textContent = totalWrvu.toFixed(2);
+      document.getElementById('kpiTotalWrvu').textContent = sysTotalWrvu.toFixed(2);
       document.getElementById('kpiEstComp').textContent = qStats.isTiered
         ? `$${Math.round(estComp).toLocaleString()} ${qStats.label} bonus`
         : `$${Math.round(estComp).toLocaleString()} est.`;
       document.getElementById('kpiAnnualProgress').style.width = `${qPct.toFixed(1)}%`;
       document.getElementById('kpiAnnualLabel').textContent = qStats.isTiered
         ? (qStats.rate === 0 && qStats.toNext !== null
-          ? `${qStats.label}: ${qStats.qWrvu.toFixed(1)} wRVU · ${qStats.toNext.toFixed(1)} to bonus`
-          : `${qStats.label} ($${qStats.rate.toFixed(2)}/wRVU)${qStats.toNext !== null ? ` · ${qStats.toNext.toFixed(1)} to next` : ' · Top tier'}`)
-        : `${qStats.label}: ${qPct.toFixed(1)}% of ${qTarget.toFixed(0)} qtr target`;
+          ? `${qStats.label}: ${qStats.qWrvu.toFixed(1)} sys · ${qStats.toNext.toFixed(1)} to bonus (CMS: ${encounterOnlyWrvu.toFixed(1)})`
+          : `${qStats.label} ($${qStats.rate.toFixed(2)}/wRVU)${qStats.toNext !== null ? ` · ${qStats.toNext.toFixed(1)} to next` : ' · Top tier'} (CMS: ${encounterOnlyWrvu.toFixed(1)})`)
+        : `${qStats.label}: ${qPct.toFixed(1)}% of ${qTarget.toFixed(0)} qtr target (CMS: ${encounterOnlyWrvu.toFixed(1)})`;
 
       const todayEnc = state.encounters.filter(e => e.date === TODAY_STR);
       const todayWrvu = todayEnc.reduce((s, e) => s + e.expectedWrvu, 0);
@@ -1298,7 +1332,10 @@
           <td class="py-2.5 px-3 text-right text-xs text-slate-600 tabular-nums">${visitLabel}</td>
           <td class="py-2.5 px-3 text-right font-semibold text-slate-900 tabular-nums">${m.expectedWrvu.toFixed(2)}</td>
           <td class="py-2.5 px-3 text-right">
-            <input type="number" step="0.01" min="0" data-month="${m.month}" value="${hasSys ? m.systemWrvu.toFixed(2) : ''}" placeholder="Enter total" class="monthly-sys-input w-24 text-right rounded border border-slate-300 px-2 py-1 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white" />
+            <div class="inline-flex items-center justify-end gap-1">
+              <input type="number" step="0.01" min="0" data-month="${m.month}" value="${hasSys ? m.systemWrvu.toFixed(2) : ''}" placeholder="Enter total" class="monthly-sys-input w-20 text-right rounded border border-slate-300 px-1.5 py-1 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white" />
+              <button type="button" data-add-wk-month="${m.month}" class="add-wk-btn px-1.5 py-1 rounded border border-teal-200 bg-teal-50 text-teal-700 hover:bg-teal-100 text-[11px] font-semibold" title="Add weekly admin metric">+Wk</button>
+            </div>
           </td>
           <td class="py-2.5 px-3 text-right text-xs tabular-nums ${varColor}">${varText}</td>
           <td class="py-2.5 px-3 text-center">${statusBadge}</td>
@@ -1468,8 +1505,8 @@
         tr.className = 'hover:bg-slate-50';
         tr.innerHTML = `
           <td class="py-2.5 px-3 font-semibold text-slate-900">${q.label} <span class="text-xs font-normal text-slate-500">(${q.rangeLabel})</span></td>
-          <td class="py-2.5 px-3 text-right tabular-nums text-slate-600">${q.visits}</td>
           <td class="py-2.5 px-3 text-right font-semibold tabular-nums text-slate-900">${q.qWrvu.toFixed(2)}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums text-slate-600">${q.cmsWrvu.toFixed(2)}</td>
           <td class="py-2.5 px-3 text-right tabular-nums text-slate-700">${q.rate === 0 ? 'Base ($0.00)' : `$${q.rate.toFixed(2)}`}</td>
           <td class="py-2.5 px-3 text-right tabular-nums text-slate-600">${q.toNext !== null ? q.toNext.toFixed(2) : 'Top tier'}</td>
           <td class="py-2.5 px-3 text-right font-bold tabular-nums text-teal-700">$${Math.round(q.comp).toLocaleString()}</td>
@@ -1945,6 +1982,22 @@
       document.getElementById('btnClearAll').addEventListener('click', () => {
         document.getElementById('modalConfirmClear').classList.replace('hidden', 'flex');
       });
+      document.getElementById('btnConfirmAddAdminWeek').addEventListener('click', () => {
+        const val = document.getElementById('inputAdminWeekWrvu').value.trim();
+        if (val === '' || Number.isNaN(Number(val)) || Number(val) < 0) {
+          showToast('Enter a valid weekly wRVU number', 'error');
+          return;
+        }
+        const prev = Number(state.monthlyReports[activeAdminMonth]) || 0;
+        const nextTotal = Number((prev + Number(val)).toFixed(2));
+        state.monthlyReports[activeAdminMonth] = nextTotal;
+        saveMonthlyReports();
+        renderEncounterTable();
+        if (state.activeTab === 'analytics') renderAnalytics();
+        document.getElementById('modalAddAdminWeek').classList.replace('flex', 'hidden');
+        showToast(`Added ${Number(val).toFixed(2)} → ${formatMonthLabel(activeAdminMonth)} total: ${nextTotal.toFixed(2)}`, 'success');
+      });
+
       document.getElementById('btnConfirmClear').addEventListener('click', () => {
         state.encounters = [];
         state.monthlyReports = {};
@@ -2132,7 +2185,16 @@
         document.getElementById('modalLumpMonth').classList.replace('flex', 'hidden');
         showToast(`Saved ${formatMonthLabel(ym)}`, 'success');
       });
+      let activeAdminMonth = '';
       document.getElementById('monthlyAuditBody').addEventListener('click', (e) => {
+        const addWkBtn = e.target.closest('button[data-add-wk-month]');
+        if (addWkBtn) {
+          activeAdminMonth = addWkBtn.dataset.addWkMonth;
+          document.getElementById('addAdminWeekTitle').textContent = `Add Weekly Metric — ${formatMonthLabel(activeAdminMonth)}`;
+          document.getElementById('inputAdminWeekWrvu').value = '';
+          document.getElementById('modalAddAdminWeek').classList.replace('hidden', 'flex');
+          return;
+        }
         const btn = e.target.closest('button[data-del-lump-month]');
         if (!btn) return;
         const ym = btn.dataset.delLumpMonth;
