@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wrvu-tracker-v11';
+const CACHE_NAME = 'wrvu-tracker-v12';
 const APP_SHELL = [
   './',
   './index.html',
@@ -25,7 +25,7 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  if (event.request.method !== 'GET' || event.request.url.includes('googleapis.com') || event.request.url.includes('accounts.google.com')) return;
   const isHtml = event.request.mode === 'navigate' || event.request.url.endsWith('index.html') || event.request.url.endsWith('/');
   if (isHtml) {
     event.respondWith(

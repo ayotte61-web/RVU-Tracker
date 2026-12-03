@@ -16,6 +16,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
@@ -53,6 +54,11 @@
         <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
           <i data-lucide="download" class="w-3.5 h-3.5 text-slate-600"></i>
           <span class="hidden sm:inline">Export CSV</span>
+        </button>
+        <button id="btnOpenDriveSync" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition" title="Google Drive Cloud Sync">
+          <span id="driveStatusDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+          <i data-lucide="cloud" class="w-3.5 h-3.5 text-indigo-600"></i>
+          <span id="driveBtnLabel" class="hidden md:inline">Drive Sync</span>
         </button>
         <button id="btnOpenBackup" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition" title="Full JSON Backup &amp; Restore">
           <i data-lucide="archive" class="w-3.5 h-3.5 text-teal-600"></i>
@@ -681,6 +687,60 @@
     </div>
   </div>
 
+  <!-- Google Drive Sync Modal -->
+  <div id="modalDriveSync" class="fixed inset-0 z-40 bg-slate-900/50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="cloud" class="w-5 h-5 text-indigo-600"></i>
+          <h3 class="text-base font-bold text-slate-900">Google Drive Sync</h3>
+        </div>
+        <button type="button" class="close-modal text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <p class="text-xs text-slate-600">
+        Syncs a single private <code class="bg-slate-100 px-1 rounded">wrvu_tracker_sync.json</code> file in your Google Drive between your phone and computer.
+      </p>
+
+      <div>
+        <label for="driveClientIdInput" class="block text-xs font-medium text-slate-700 mb-1">Google OAuth Client ID</label>
+        <input id="driveClientIdInput" type="text" placeholder="1234567890-xxxx.apps.googleusercontent.com" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+
+      <div id="driveStatusBox" class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-slate-700">Status:</span>
+          <span id="driveModalStatusText" class="font-medium text-slate-500">Not connected</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500">Last synced:</span>
+          <span id="driveLastSyncText" class="text-slate-700 tabular-nums">Never</span>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <button id="btnDriveConnect" type="button" class="w-full py-2.5 px-4 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Sign in with Google &amp; Sync</span>
+        </button>
+
+        <div id="driveConnectedActions" class="hidden grid grid-cols-2 gap-2">
+          <button id="btnDrivePush" type="button" class="py-2 px-3 rounded-lg bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700 transition">Push Local → Drive</button>
+          <button id="btnDrivePull" type="button" class="py-2 px-3 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900 transition">Pull Drive → Device</button>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-600 pt-1">
+          <input id="chkDriveAutoSync" type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+          <span>Auto-push changes to Drive while signed in</span>
+        </label>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button type="button" class="close-modal px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Confirm Clear Modal -->
   <div id="modalConfirmClear" class="fixed inset-0 z-40 bg-slate-900/50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-xl max-w-sm w-full p-5 space-y-4 shadow-xl">
@@ -790,6 +850,9 @@
     const STORAGE_KEY_LUMP = 'pc_wrvu_lump_weeks_v1';
     const STORAGE_KEY_MONTHLY = 'pc_wrvu_monthly_reports_v1';
     const STORAGE_KEY_LUMP_MONTHS = 'pc_wrvu_lump_months_v1';
+    const STORAGE_KEY_DRIVE_CLIENT_ID = 'pc_wrvu_gdrive_client_id_v1';
+    const STORAGE_KEY_DRIVE_LAST_SYNC = 'pc_wrvu_gdrive_last_sync_v1';
+    const STORAGE_KEY_LOCAL_MODIFIED = 'pc_wrvu_local_modified_v1';
     const STORAGE_KEY_SETTINGS = 'pc_wrvu_settings_v2';
     const STORAGE_KEY_CUSTOM = 'pc_wrvu_custom_codes_v1';
 
@@ -867,16 +930,30 @@
       }
     }
 
-    function saveEncounters() {
+    let driveAccessToken = null;
+    let driveAutoPushTimer = null;
+
+    function markLocalModified(skipAutoPush = false) {
+      try { localStorage.setItem(STORAGE_KEY_LOCAL_MODIFIED, new Date().toISOString()); } catch (e) {}
+      if (!skipAutoPush && driveAccessToken && document.getElementById('chkDriveAutoSync')?.checked) {
+        clearTimeout(driveAutoPushTimer);
+        driveAutoPushTimer = setTimeout(() => { pushToDrive(true); }, 1500);
+      }
+    }
+
+    function saveEncounters(skipPush = false) {
       try { localStorage.setItem(STORAGE_KEY_ENCOUNTERS, JSON.stringify(state.encounters)); } catch (e) {}
+      markLocalModified(skipPush);
     }
 
-    function saveMonthlyReports() {
+    function saveMonthlyReports(skipPush = false) {
       try { localStorage.setItem(STORAGE_KEY_MONTHLY, JSON.stringify(state.monthlyReports)); } catch (e) {}
+      markLocalModified(skipPush);
     }
 
-    function saveLumpMonths() {
+    function saveLumpMonths(skipPush = false) {
       try { localStorage.setItem(STORAGE_KEY_LUMP_MONTHS, JSON.stringify(state.lumpMonths)); } catch (e) {}
+      markLocalModified(skipPush);
     }
 
     function getWeekStart(dateStr) {
@@ -1032,15 +1109,17 @@
       }).sort((a, b) => b.month.localeCompare(a.month));
     }
 
-    function saveSettings() {
+    function saveSettings(skipPush = false) {
       try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(state.settings)); } catch (e) {}
+      markLocalModified(skipPush);
     }
 
-    function saveCustomCodes() {
+    function saveCustomCodes(skipPush = false) {
       try {
         const customs = state.catalog.filter(c => !DEFAULT_CPT_CATALOG.some(d => d.code === c.code));
         localStorage.setItem(STORAGE_KEY_CUSTOM, JSON.stringify(customs));
       } catch (e) {}
+      markLocalModified(skipPush);
     }
 
     function showToast(msg, type = 'info') {
@@ -2358,6 +2437,214 @@
         document.getElementById('modalBackup').classList.replace('flex', 'hidden');
         showToast(`Restored ${state.encounters.length} visits and all settings`, 'success');
       });
+
+      // Google Drive Sync Logic
+      const DRIVE_SYNC_FILENAME = 'wrvu_tracker_sync.json';
+      let driveFileId = null;
+
+      function updateDriveUI(statusLabel, connected = false) {
+        const dot = document.getElementById('driveStatusDot');
+        const modalStatus = document.getElementById('driveModalStatusText');
+        const actions = document.getElementById('driveConnectedActions');
+        const lastSyncEl = document.getElementById('driveLastSyncText');
+        dot.className = `w-2 h-2 rounded-full ${connected ? 'bg-teal-500' : 'bg-slate-300'}`;
+        modalStatus.textContent = statusLabel;
+        modalStatus.className = `font-medium ${connected ? 'text-teal-700' : 'text-slate-500'}`;
+        actions.classList.toggle('hidden', !connected);
+        try {
+          const ts = localStorage.getItem(STORAGE_KEY_DRIVE_LAST_SYNC);
+          lastSyncEl.textContent = ts ? new Date(ts).toLocaleString() : 'Never';
+        } catch (e) {}
+      }
+
+      function buildSyncPayload() {
+        const customCodes = state.catalog.filter(c => !DEFAULT_CPT_CATALOG.some(d => d.code === c.code));
+        let localMod = new Date().toISOString();
+        try { localMod = localStorage.getItem(STORAGE_KEY_LOCAL_MODIFIED) || localMod; } catch (e) {}
+        return {
+          version: 3,
+          updatedAt: localMod,
+          encounters: state.encounters,
+          monthlyReports: state.monthlyReports,
+          lumpMonths: state.lumpMonths,
+          settings: state.settings,
+          customCodes
+        };
+      }
+
+      function applySyncPayload(data) {
+        state.encounters = Array.isArray(data.encounters) ? data.encounters : [];
+        state.monthlyReports = (data.monthlyReports && typeof data.monthlyReports === 'object') ? data.monthlyReports : {};
+        state.lumpMonths = (data.lumpMonths && typeof data.lumpMonths === 'object') ? data.lumpMonths : {};
+        if (data.settings && typeof data.settings === 'object') {
+          state.settings = { ...state.settings, ...data.settings };
+        }
+        state.catalog = [...DEFAULT_CPT_CATALOG];
+        if (Array.isArray(data.customCodes)) {
+          data.customCodes.forEach(c => {
+            if (c && c.code && !state.catalog.some(x => x.code === c.code)) state.catalog.push(c);
+          });
+        }
+        saveEncounters(true);
+        saveMonthlyReports(true);
+        saveLumpMonths(true);
+        saveSettings(true);
+        saveCustomCodes(true);
+        if (data.updatedAt) {
+          try { localStorage.setItem(STORAGE_KEY_LOCAL_MODIFIED, data.updatedAt); } catch (e) {}
+        }
+        renderCodeSelect();
+        renderReference();
+        renderEncounterTable();
+        if (state.activeTab === 'analytics') renderAnalytics();
+        if (state.activeTab === 'projections') renderProjections();
+      }
+
+      async function findDriveSyncFile() {
+        const q = encodeURIComponent(`name='${DRIVE_SYNC_FILENAME}' and trashed=false`);
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`, {
+          headers: { Authorization: `Bearer ${driveAccessToken}` }
+        });
+        if (res.status === 401) { driveAccessToken = null; updateDriveUI('Session expired — sign in again', false); throw new Error('AUTH'); }
+        if (!res.ok) throw new Error('Drive search failed');
+        const json = await res.json();
+        return (json.files && json.files.length > 0) ? json.files[0] : null;
+      }
+
+      async function pushToDrive(silent = false) {
+        if (!driveAccessToken) return;
+        try {
+          if (!driveFileId) {
+            const existing = await findDriveSyncFile();
+            if (existing) driveFileId = existing.id;
+          }
+          const payload = JSON.stringify(buildSyncPayload(), null, 2);
+          const metadata = { name: DRIVE_SYNC_FILENAME, mimeType: 'application/json' };
+          const boundary = '-------wrvu_sync_boundary';
+          const body =
+            `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+            `--${boundary}\r\nContent-Type: application/json\r\n\r\n${payload}\r\n--${boundary}--`;
+
+          const url = driveFileId
+            ? `https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=multipart`
+            : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+          const method = driveFileId ? 'PATCH' : 'POST';
+
+          const res = await fetch(url, {
+            method,
+            headers: {
+              Authorization: `Bearer ${driveAccessToken}`,
+              'Content-Type': `multipart/related; boundary=${boundary}`
+            },
+            body
+          });
+          if (res.status === 401) { driveAccessToken = null; updateDriveUI('Session expired', false); return; }
+          if (!res.ok) throw new Error('Upload failed');
+          const saved = await res.json();
+          driveFileId = saved.id;
+          try { localStorage.setItem(STORAGE_KEY_DRIVE_LAST_SYNC, new Date().toISOString()); } catch (e) {}
+          updateDriveUI('Connected & synced', true);
+          if (!silent) showToast('Pushed local data to Google Drive', 'success');
+        } catch (err) {
+          if (!silent && err.message !== 'AUTH') showToast('Google Drive push failed', 'error');
+        }
+      }
+
+      async function pullFromDrive(silent = false) {
+        if (!driveAccessToken) return;
+        try {
+          const file = await findDriveSyncFile();
+          if (!file) {
+            if (!silent) showToast('No sync file in Drive yet — pushing local data', 'info');
+            await pushToDrive(silent);
+            return;
+          }
+          driveFileId = file.id;
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`, {
+            headers: { Authorization: `Bearer ${driveAccessToken}` }
+          });
+          if (!res.ok) throw new Error('Download failed');
+          const data = await res.json();
+          applySyncPayload(data);
+          try { localStorage.setItem(STORAGE_KEY_DRIVE_LAST_SYNC, new Date().toISOString()); } catch (e) {}
+          updateDriveUI('Connected & synced', true);
+          if (!silent) showToast('Pulled latest data from Google Drive', 'success');
+        } catch (err) {
+          if (!silent && err.message !== 'AUTH') showToast('Google Drive pull failed', 'error');
+        }
+      }
+
+      async function smartSyncWithDrive() {
+        if (!driveAccessToken) return;
+        try {
+          const file = await findDriveSyncFile();
+          if (!file) {
+            await pushToDrive(false);
+            return;
+          }
+          driveFileId = file.id;
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`, {
+            headers: { Authorization: `Bearer ${driveAccessToken}` }
+          });
+          if (!res.ok) throw new Error('Download failed');
+          const remote = await res.json();
+          let localMod = '';
+          try { localMod = localStorage.getItem(STORAGE_KEY_LOCAL_MODIFIED) || ''; } catch (e) {}
+          const remoteTime = remote.updatedAt ? Date.parse(remote.updatedAt) : 0;
+          const localTime = localMod ? Date.parse(localMod) : 0;
+          const localHasData = state.encounters.length > 0 || Object.keys(state.monthlyReports).length > 0 || Object.keys(state.lumpMonths).length > 0;
+
+          if (!localHasData || remoteTime > localTime) {
+            applySyncPayload(remote);
+            try { localStorage.setItem(STORAGE_KEY_DRIVE_LAST_SYNC, new Date().toISOString()); } catch (e) {}
+            updateDriveUI('Connected & synced', true);
+            showToast('Synced newer data from Google Drive', 'success');
+          } else {
+            await pushToDrive(false);
+          }
+        } catch (err) {
+          if (err.message !== 'AUTH') showToast('Google Drive sync failed', 'error');
+        }
+      }
+
+      document.getElementById('btnOpenDriveSync').addEventListener('click', () => {
+        try {
+          const savedCid = localStorage.getItem(STORAGE_KEY_DRIVE_CLIENT_ID) || '';
+          document.getElementById('driveClientIdInput').value = savedCid;
+        } catch (e) {}
+        updateDriveUI(driveAccessToken ? 'Connected' : 'Not connected', Boolean(driveAccessToken));
+        document.getElementById('modalDriveSync').classList.replace('hidden', 'flex');
+      });
+
+      document.getElementById('btnDriveConnect').addEventListener('click', () => {
+        const cid = document.getElementById('driveClientIdInput').value.trim();
+        if (!cid || !cid.includes('.apps.googleusercontent.com')) {
+          showToast('Enter a valid Google OAuth Client ID', 'error');
+          return;
+        }
+        try { localStorage.setItem(STORAGE_KEY_DRIVE_CLIENT_ID, cid); } catch (e) {}
+        if (!window.google || !google.accounts || !google.accounts.oauth2) {
+          showToast('Google Sign-In script still loading or blocked', 'error');
+          return;
+        }
+        const tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: cid,
+          scope: 'https://www.googleapis.com/auth/drive.file',
+          callback: (resp) => {
+            if (resp.error || !resp.access_token) {
+              showToast('Google sign-in cancelled or failed', 'error');
+              return;
+            }
+            driveAccessToken = resp.access_token;
+            updateDriveUI('Connected — syncing...', true);
+            smartSyncWithDrive();
+          }
+        });
+        tokenClient.requestAccessToken({ prompt: '' });
+      });
+
+      document.getElementById('btnDrivePush').addEventListener('click', () => pushToDrive(false));
+      document.getElementById('btnDrivePull').addEventListener('click', () => pullFromDrive(false));
 
       // Close Modals
       document.querySelectorAll('.close-modal').forEach(btn => {
